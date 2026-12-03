@@ -51,6 +51,27 @@ warnings, weights, costs or the cut list. Those still use only the JSON numbers.
 | Lashing eyes              | 90 mm in from the floor edge, at z 420, 1,050, 2,600, 3,800 mm where clear of arches and door | **estimated** | Real positions vary by model and year.                                                                                      |
 | Dome lights               | 260 x 110 mm, at z 700 mm and 900 mm from the bulkhead                                        | **estimated** |                                                                                                                             |
 
+### Exterior model (cab, wheels, bumpers, lights)
+
+`public/models/vans/large-panel-van-lwb-high-exterior.glb` (from `tools/blender/build_exterior.py`) is
+decoration only, so you can see the van from outside. **Everything in it is estimated** from the general
+look of a high-roof, long-wheelbase panel van of the Sprinter class. No drawings or photos were traced and nothing was
+measured. Only the axle positions come from the JSON (rear axle at the middle of the wheel arch,
+front axle one wheelbase ahead).
+
+| What                   | Value used                                                                                                                        | Confidence    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Body width             | The shell's own cross-section (interior figures). The real body is about 200 mm wider than this.                                  | **estimated** |
+| Overall length         | About 7.0 m bumper to bumper (cab nose 875 mm ahead of the front axle, bumpers 75 and 110 mm proud)                               | **estimated** |
+| Windscreen             | Base 75 mm behind the front axle at 760 mm above the floor, top 850 mm further back at 1,420 mm, about 38 degrees from horizontal | **estimated** |
+| High roof front        | Full height until 450 mm behind the windscreen top, then curving down into it                                                     | **estimated** |
+| Bonnet                 | From 760 mm at the windscreen to about 440 mm at the nose, 130 mm nose radius, 170 mm plan corner radius                          | **estimated** |
+| Cab side windows       | 800 mm up to 1,380 mm, front edge following the A-pillar                                                                          | **estimated** |
+| Ground and body sides  | Ground 620 mm below the floor (as in the app), body sides down to 280 mm below the floor                                          | **estimated** |
+| Wheels and tyres       | 235/65 R16 size class: 714 mm tyre, 16 inch five-spoke alloy, wheel centres 770 mm from the centre line                           | **estimated** |
+| Wheel arches           | Openings 417 mm radius round the wheel centre, 70 mm black lips                                                                   | **estimated** |
+| Lamps, grille, mirrors | Generic shapes and positions                                                                                                      | **estimated** |
+
 Part models (all **estimated**, plausible build practice, not any product's datasheet): 18 mm carcass panels,
 6 mm backs, 80 mm recessed plinth, 18 mm overlay doors with 2 mm gaps, 128 mm bar handles, 38 mm worktops,
 a round sink with a 352 mm hole (176 mm radius) and a 392 mm rim, a two-burner hob plate of about 500 x 380 mm,

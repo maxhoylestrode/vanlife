@@ -53,16 +53,18 @@ export const PRESETS: Record<LightingPreset, Preset> = {
 
 export const backgroundFor = (p: LightingPreset) => PRESETS[p].background
 
-/** Directional sun aimed at the middle of the van, with a shadow frustum fitted to it. */
+/** Directional sun aimed at the middle of the van, cab included, with a shadow frustum fitted to it. */
 function Sun({ preset, length, shadows }: { preset: Preset; length: number; shadows: boolean }) {
   const ref = useRef<THREE.DirectionalLight>(null)
   const target = useMemo(() => new THREE.Object3D(), [])
   const [dx, dy, dz] = preset.sun.pos
+  // The cab adds about 2.6 m ahead of the load area and the rear bumper about 0.1 m behind it.
+  const mid = length / 2 + 1.25
   useEffect(() => {
-    target.position.set(0, 0.8, length / 2)
+    target.position.set(0, 0.8, mid)
     target.updateMatrixWorld()
     if (ref.current) ref.current.shadow.needsUpdate = true
-  }, [target, length])
+  }, [target, mid])
   return (
     <>
       <primitive object={target} />
@@ -71,16 +73,16 @@ function Sun({ preset, length, shadows }: { preset: Preset; length: number; shad
         target={target}
         color={preset.sun.colour}
         intensity={preset.sun.intensity}
-        position={[dx, dy, length / 2 + dz]}
+        position={[dx, dy, mid + dz]}
         castShadow={shadows}
         shadow-mapSize={[4096, 4096]}
         shadow-bias={-0.0003}
         shadow-normalBias={0.015}
         shadow-radius={3}
-        shadow-camera-left={-4}
-        shadow-camera-right={4}
-        shadow-camera-top={4}
-        shadow-camera-bottom={-4}
+        shadow-camera-left={-4.6}
+        shadow-camera-right={4.6}
+        shadow-camera-top={4.6}
+        shadow-camera-bottom={-4.6}
         shadow-camera-near={0.5}
         shadow-camera-far={24}
       />

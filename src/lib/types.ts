@@ -139,6 +139,8 @@ export interface VanModel {
   description: string
   /** Optional glTF shell. Without it a procedural shell is generated from this data. */
   shellGltf?: string
+  /** Optional decorative exterior (cab, wheels, bumpers, lights). Without it simple boxes are drawn. */
+  exteriorGltf?: string
   dimensions: {
     lengthMm: number
     widthFloorMm: number

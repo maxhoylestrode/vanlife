@@ -40,6 +40,8 @@ All geometry is original. Every file under `public/models/` is written by the sc
 scans, kits or textures are used in them, and nothing is downloaded during the build.
 
 - `public/models/vans/large-panel-van-lwb-high.glb`: the van shell, from `tools/blender/build_shell.py`.
+- `public/models/vans/large-panel-van-lwb-high-exterior.glb`: the decorative exterior (cab, wheels, bumpers,
+  lights, mirrors), from `tools/blender/build_exterior.py`. No badges or logos; the shapes are generic.
 - `public/models/parts/*.glb`: one per part, from `tools/blender/build_parts.py`.
 
 The models carry plain colours only. Wood, fabric and metal textures come from the material the user picks

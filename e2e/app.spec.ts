@@ -191,6 +191,9 @@ test.describe('van planner', () => {
     const names = () => meshNames(page)
     await expect.poll(names, { timeout: 15_000 }).toContain('side_door_seal')
     expect(await names()).toEqual(expect.arrayContaining(['floor', 'wall_left', 'arch_left', 'ribs']))
+    // The modelled exterior (cab, wheels) replaces the simple box cab.
+    await expect.poll(names, { timeout: 15_000 }).toContain('cab_body')
+    expect(await names()).toEqual(expect.arrayContaining(['glass_windscreen', 'wheel_tyres', 'bumper_front']))
     await page.getByRole('button', { name: 'Projects' }).click()
     await page.getByLabel('Van for a new project').selectOption('large-panel-van-lwb-high-gltf')
     await page.getByRole('button', { name: 'New project' }).click()

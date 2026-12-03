@@ -22,7 +22,7 @@ interface Gltf {
   }[]
   meshes: { primitives: { attributes: Record<string, number>; material?: number }[] }[]
   accessors: { min?: number[]; max?: number[] }[]
-  materials?: { doubleSided?: boolean }[]
+  materials?: { name?: string; doubleSided?: boolean; alphaMode?: string }[]
 }
 
 function readGltf(path: string): Gltf {
@@ -157,6 +157,77 @@ describe('van shell models', () => {
         expect(g.meshes[n.mesh as number]?.primitives[0]?.attributes.TEXCOORD_0).toBeDefined()
       }
       // Single-sided materials: the orbit cutaway depends on back-face culling of the decoration too.
+      for (const m of g.materials ?? []) expect(m.doubleSided ?? false).toBe(false)
+    })
+  }
+})
+
+describe('van exterior models', () => {
+  for (const van of Object.values(catalog.vans).filter((v) => v.exteriorGltf)) {
+    it(`${van.id}: exterior stays out of the load area and matches the van JSON`, () => {
+      const file = join(PUBLIC, (van.exteriorGltf as string).replace(/^\//, ''))
+      expect(statSync(file).size).toBeLessThan(620 * 1024)
+      const g = readGltf(file)
+      const names = g.nodes.map((n) => n.name ?? '')
+      for (const r of [
+        'cab_body',
+        'glass_windscreen',
+        'wheel_tyres',
+        'wheel_rims',
+        'bumper_front',
+        'mirrors',
+      ])
+        expect(names).toContain(r)
+      const L = van.dimensions.lengthMm
+      const groundY = -620
+      for (const n of g.nodes) {
+        expect(n.translation ?? [0, 0, 0]).toEqual([0, 0, 0])
+        expect(n.scale ?? [1, 1, 1]).toEqual([1, 1, 1])
+        if (n.mesh === undefined) continue
+        const b = nodeBounds(g, n)
+        const name = n.name ?? ''
+        // Nothing may wrap the load area (the cutaway looks through its near wall): a mesh is either on
+        // the outside of the load area and hidden with the cutaway (cargo_*), ahead of the bulkhead, below
+        // the floor line (skirts, wheels, arch lips), on the shell's wheel arch boxes or behind the rear doors.
+        const onArch = van.wheelArches.every(
+          (a) =>
+            (b.hi[1] as number) <= a.height + 1 &&
+            (b.lo[2] as number) >= a.zStart - 1 &&
+            (b.hi[2] as number) <= a.zStart + a.length + 1,
+        )
+        if (!name.startsWith('cargo_')) {
+          const ok =
+            (b.lo[2] as number) >= L - 1 || (b.hi[1] as number) <= 260 || (b.hi[2] as number) <= 1 || onArch
+          expect(ok, `${name} reaches into the load area`).toBe(true)
+        }
+        // Nothing below the ground (tyres may sink a few millimetres so no gap shows).
+        expect(b.lo[1] as number, name).toBeGreaterThanOrEqual(groundY - 10)
+        // Within mirror reach of the body.
+        expect(Math.abs(b.lo[0] as number), name).toBeLessThan(van.dimensions.widthMaxMm / 2 + 330)
+        expect(Math.abs(b.hi[0] as number), name).toBeLessThan(van.dimensions.widthMaxMm / 2 + 330)
+      }
+      // The cab meets the shell at the bulkhead and is never wider than it there.
+      const cab = nodeBounds(g, g.nodes.find((n) => n.name === 'cab_body') as Gltf['nodes'][number])
+      expect(cab.lo[2] as number).toBeCloseTo(L, 0)
+      expect(cab.hi[1] as number).toBeCloseTo(van.dimensions.heightMm, 0)
+      // Tyres touch the ground and sit on the axles given by the arches and the wheelbase.
+      const tyres = nodeBounds(g, g.nodes.find((n) => n.name === 'wheel_tyres') as Gltf['nodes'][number])
+      expect(tyres.lo[1] as number).toBeGreaterThan(groundY - 10)
+      expect(tyres.lo[1] as number).toBeLessThanOrEqual(groundY)
+      const arch = van.wheelArches[0] as (typeof van.wheelArches)[number]
+      const rearAxle = arch.zStart + arch.length / 2
+      const frontAxle = rearAxle + van.dimensions.wheelbaseMm
+      expect(((tyres.lo[2] as number) + (tyres.hi[2] as number)) / 2).toBeCloseTo(
+        (rearAxle + frontAxle) / 2,
+        -1,
+      )
+      // Glass is separable by name and transparent; everything is single-sided.
+      g.nodes
+        .filter((n) => n.name?.includes('glass') && n.name !== 'mirror_glass')
+        .forEach((n) => {
+          const mat = g.meshes[n.mesh as number]?.primitives[0]?.material as number
+          expect(g.materials?.[mat]?.alphaMode, n.name).toBe('BLEND')
+        })
       for (const m of g.materials ?? []) expect(m.doubleSided ?? false).toBe(false)
     })
   }

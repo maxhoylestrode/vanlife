@@ -9,8 +9,12 @@ import type { SurfaceId, SurfaceLayer, VanModel } from '@/lib/types'
 import { getMaterial, plainMaterial } from './materials'
 import { buildShellGeometries, SHELL_NODES } from './shellGeo'
 import { resolveAssetUrl } from './partModel'
+import { exteriorMeshFlags } from './exterior'
 
 export const noRaycast = () => null
+
+/** Ground level in millimetres (the finished floor is y = 0). */
+const GROUND_Y = -620
 
 const DEFAULT_FINISH: Record<SurfaceId, string> = {
   floor: '#6c7075',
@@ -167,26 +171,31 @@ function groundFade(): THREE.Texture {
   return fadeTex
 }
 
-/** Cab, wheels and ground so the van reads as a van from outside. Decorative only, never picked. */
-function VanContext({ van }: { van: VanModel }) {
+/** Ground plane with a soft edge. Decorative only, never picked. */
+function Ground({ van }: { van: VanModel }) {
+  return (
+    <mesh
+      position={[0, GROUND_Y - 1, van.dimensions.lengthMm / 2]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      receiveShadow
+      raycast={noRaycast}
+    >
+      <planeGeometry args={[40000, 40000]} />
+      <meshStandardMaterial color="#e6e3dc" roughness={1} alphaMap={groundFade()} transparent />
+    </mesh>
+  )
+}
+
+/** Simple cab box and cylinder wheels: drawn when the van has no exterior model, while it loads or if it fails. */
+function ProceduralExterior({ van }: { van: VanModel }) {
   const L = van.dimensions.lengthMm
   const body = plainMaterial('#4b5057', { roughness: 0.5, metalness: 0.2 })
   const tyre = plainMaterial('#1d1f22', { roughness: 0.9 })
   const glass = plainMaterial('#9fb7c9', { roughness: 0.15, metalness: 0.1, opacity: 0.55 })
-  const groundY = -620
   const axleZ = van.wheelArches[0] ? van.wheelArches[0].zStart + van.wheelArches[0].length / 2 : 1600
   const half = van.dimensions.widthMaxMm / 2
   return (
-    <group>
-      <mesh
-        position={[0, groundY - 1, L / 2]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        receiveShadow
-        raycast={noRaycast}
-      >
-        <planeGeometry args={[40000, 40000]} />
-        <meshStandardMaterial color="#e6e3dc" roughness={1} alphaMap={groundFade()} transparent />
-      </mesh>
+    <group name="van-exterior-simple">
       {/* Starts a little ahead of the bulkhead so its shadow does not fight with the bulkhead surface. */}
       <mesh position={[0, 380, L + 960]} material={body} raycast={noRaycast} castShadow>
         <boxGeometry args={[half * 2 + 80, 1900, 1800]} />
@@ -198,7 +207,7 @@ function VanContext({ van }: { van: VanModel }) {
         [axleZ, axleZ + van.dimensions.wheelbaseMm].map((z) => (
           <mesh
             key={`${s}-${z}`}
-            position={[s * (half + 150), groundY + 390, z]}
+            position={[s * (half + 150), GROUND_Y + 390, z]}
             rotation={[0, 0, Math.PI / 2]}
             material={tyre}
             raycast={noRaycast}
@@ -207,6 +216,66 @@ function VanContext({ van }: { van: VanModel }) {
             <cylinderGeometry args={[390, 390, 250, 24]} />
           </mesh>
         )),
+      )}
+    </group>
+  )
+}
+
+class ExteriorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(err: unknown) {
+    console.warn('Van exterior glTF failed to load, drawing simple shapes instead.', err)
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
+
+/**
+ * Modelled exterior: cab ahead of the bulkhead, wheels, bumpers, lights and trim, in the shell's axes
+ * (metres in the file). Never picked. `cargo_*` meshes sit on the outside of the load-area walls and are
+ * hidden with the cutaway, see exteriorMeshFlags.
+ */
+function GltfExterior({ url }: { url: string }) {
+  const gltf = useGLTF(url)
+  const scene = useMemo(() => gltf.scene.clone(true), [gltf.scene])
+  const cutaway = useUI((s) => s.settings.cutaway)
+  useEffect(() => {
+    scene.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      const flags = exteriorMeshFlags(
+        mesh.name,
+        mats.some((m) => m.transparent),
+        cutaway,
+      )
+      mesh.raycast = noRaycast
+      mesh.visible = flags.visible
+      mesh.castShadow = flags.castShadow
+      mesh.receiveShadow = flags.receiveShadow
+    })
+  }, [scene, cutaway])
+  return <primitive object={scene} scale={1000} name="van-exterior" />
+}
+
+/** Cab, wheels and ground so the van reads as a van from outside. Decorative only, never picked. */
+function VanContext({ van }: { van: VanModel }) {
+  const simple = <ProceduralExterior van={van} />
+  return (
+    <group>
+      <Ground van={van} />
+      {van.exteriorGltf ? (
+        <ExteriorBoundary fallback={simple}>
+          <Suspense fallback={simple}>
+            <GltfExterior url={resolveAssetUrl(van.exteriorGltf)} />
+          </Suspense>
+        </ExteriorBoundary>
+      ) : (
+        simple
       )}
     </group>
   )

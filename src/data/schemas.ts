@@ -106,6 +106,7 @@ export const vanSchema: z.ZodType<VanModel> = z
     name: z.string().min(1),
     description: z.string(),
     shellGltf: z.string().optional(),
+    exteriorGltf: z.string().optional(),
     dimensions: z.object({
       lengthMm: num.positive(),
       widthFloorMm: num.positive(),
