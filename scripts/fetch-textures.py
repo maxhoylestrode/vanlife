@@ -4,7 +4,7 @@
 Each set is written to public/textures/<id>/{diff,nor,arm}.jpg where
 arm = R: ambient occlusion, G: roughness, B: metalness (glTF-style packing).
 Higher resolutions (2K/4K) are streamed from the Poly Haven CDN at runtime,
-see src/lib/textures.ts. Sources and licences: docs/asset-credits.md.
+see src/scene/materials.ts. Sources and licences: docs/asset-credits.md.
 """
 import io, json, sys, urllib.request, zipfile
 from pathlib import Path

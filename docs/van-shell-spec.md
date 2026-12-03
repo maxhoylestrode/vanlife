@@ -1,0 +1,80 @@
+# Van shell model contract
+
+The van body is either generated from the numbers in the van's JSON (the default) or loaded from a glTF
+binary you provide. This page is the contract for the second option: follow it and the shell drops in
+with no code changes.
+
+```jsonc
+// src/data/vans/my-van.json
+{ "shellGltf": "/models/my-van.glb", /* ...the usual dimensions, still required... */ }
+```
+
+The JSON dimensions are still required and still used for everything that is not drawing: snapping,
+collision, warnings, walkway checks and the cut list. The glTF only changes what you see and click on.
+If the model and the numbers disagree, the numbers win and your furniture will appear to float or sink.
+
+## Coordinate system
+
+Metres in the file. Y up. The app converts to millimetres itself.
+
+| Axis | Direction | Origin |
+| ---- | --------- | ------ |
+| x    | across the van. **+x is the vehicle's left** (the side with the sliding door in the UK) | centre line = 0 |
+| y    | up | finished floor surface = 0 (floor panel top, not the chassis) |
+| z    | along the van, increasing toward the cab | inside face of the rear doors = 0 |
+
+The interior is the space you can put furniture in: x from about -0.89 to +0.89, y from 0 to about 1.97,
+z from 0 to the bulkhead.
+
+## Node names
+
+Meshes are found by **name**, case-insensitive. Each of the first six is one mesh and is what the
+Surfaces tab re-textures (lining, flooring, paint).
+
+| Name          | What it is |
+| ------------- | ---------- |
+| `floor`       | Floor, interior face. |
+| `wall_left`   | Left wall (+x), including its share of the curved lower roof edge if you want. |
+| `wall_right`  | Right wall (-x). |
+| `roof`        | Roof, interior face. |
+| `bulkhead`    | Wall behind the cab. |
+| `rear_doors`  | Inside of the rear doors. |
+| `arch_left`, `arch_right` | Wheel arch intrusions as closed solids. Picked as "arch" so parts can sit on them. |
+| anything else | Drawn, never picked, never snapped to. Put trim, door seals and decoration here. |
+
+Missing names are fine, the corresponding surface just is not drawn or editable.
+
+## Normals decide whether the cutaway works
+
+In Orbit view the app hides the near wall and roof by drawing the shell with back-face rendering. That
+only works if **normals point outward**, the way a normal closed car body would. A shell modelled with
+inward-facing normals will look like a solid box from outside. Turn "Cutaway" off in Settings to draw both
+sides if you cannot fix the normals.
+
+## Materials and textures
+
+Whatever material the mesh has in the file is replaced: surface meshes get the app's material for the
+finish chosen in the Surfaces tab (or a neutral grey when none is chosen). UVs matter, because lining and
+flooring tile by real-world size: **one UV unit = one metre** on the surface.
+
+## Practical limits
+
+- A few thousand triangles per surface is plenty. Everything is re-drawn every time you drag something.
+- Keep the file under about 5 MB. It loads when the van is selected, not up front.
+- One draw call per named mesh is ideal.
+
+## Getting a starting point
+
+Run the app in dev (`npm run dev`) and, in the browser console:
+
+```js
+const b64 = await __vanlife.dev.exportShellGlb('large-panel-van-lwb-high')
+```
+
+That returns the procedural shell as a correctly named and scaled GLB (base64). Open it in Blender,
+remodel over it, export glTF binary with "+Y up", and point `shellGltf` at the result.
+`public/models/large-panel-van-lwb-high.glb` was made this way and is wired up as the van
+"(glTF shell demo)", as a worked example of the pipeline.
+
+If the file is missing or cannot be parsed the app logs a console warning and falls back to the generated
+shell, it never shows a blank van.

@@ -81,21 +81,33 @@ export function deleteFromLibrary(id: string): void {
 /** Autosave the current project (debounced) and keep the library entry fresh. */
 export function startAutosave(onError: (msg: string) => void): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined
+  let dirty = false
   let warned = false
+  const flush = () => {
+    clearTimeout(timer)
+    if (!dirty) return
+    dirty = false
+    const p = useProjectStore.getState().history.present
+    const ok = writeJSON(CURRENT_KEY, p) && saveToLibrary(p)
+    if (!ok && !warned) {
+      warned = true
+      onError('Autosave failed: browser storage is full or blocked. Export your project to keep it.')
+    }
+  }
   const unsub = useProjectStore.subscribe((s, prev) => {
     if (s.history.present === prev.history.present || s.tx) return
+    dirty = true
     clearTimeout(timer)
-    timer = setTimeout(() => {
-      const p = useProjectStore.getState().history.present
-      const ok = writeJSON(CURRENT_KEY, p) && saveToLibrary(p)
-      if (!ok && !warned) {
-        warned = true
-        onError('Autosave failed: browser storage is full or blocked. Export your project to keep it.')
-      }
-    }, 400)
+    timer = setTimeout(flush, 400)
   })
+  // Closing the tab inside the debounce window must not lose the last edit.
+  const onHide = () => document.visibilityState === 'hidden' && flush()
+  window.addEventListener('pagehide', flush)
+  document.addEventListener('visibilitychange', onHide)
   return () => {
-    clearTimeout(timer)
+    flush()
+    window.removeEventListener('pagehide', flush)
+    document.removeEventListener('visibilitychange', onHide)
     unsub()
   }
 }

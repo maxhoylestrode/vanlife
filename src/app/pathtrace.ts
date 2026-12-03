@@ -101,13 +101,13 @@ export async function startPathTrace(opts: TraceOptions): Promise<TraceRun> {
   const evening = useUI.getState().settings.lighting === 'evening'
   const env = skyTexture(
     new THREE.Color(day ? '#7fa6e0' : evening ? '#2c3057' : '#05060a'),
-    new THREE.Color(day ? '#ffffff' : evening ? '#ff9a5a' : '#0a0d18'),
+    new THREE.Color(day ? '#f2f5f8' : evening ? '#ff9a5a' : '#0a0d18'),
     new THREE.Color(day ? '#8a8f95' : evening ? '#2b2420' : '#030304'),
-    day ? 3.2 : evening ? 1.6 : 0.4,
+    day ? 1.1 : evening ? 0.9 : 0.25,
   )
   scene.environment = env
   scene.background = env
-  scene.environmentIntensity = Math.max(0.15, preset.env)
+  scene.environmentIntensity = 1
   scene.backgroundIntensity = 1
 
   if (preset.sun.intensity > 0) {
@@ -137,7 +137,7 @@ export async function startPathTrace(opts: TraceOptions): Promise<TraceRun> {
   tracer.dynamicLowRes = false
   tracer.filterGlossyFactor = 0.4
   tracer.tiles.set(2, 2)
-  await tracer.setSceneAsync(scene, cam)
+  tracer.setScene(scene, cam)
 
   let raf = 0
   let stopped = false

@@ -772,11 +772,9 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
           e.preventDefault()
           const cur = pp.typed ?? ''
           const typed = e.key === 'Backspace' ? cur.slice(0, -1) : (cur + e.key).slice(0, 5)
-          useInteraction
-            .getState()
-            .set({
-              pushpull: { ...pp, typed: typed || undefined, height: typed ? Number(typed) : pp.height },
-            })
+          useInteraction.getState().set({
+            pushpull: { ...pp, typed: typed || undefined, height: typed ? Number(typed) : pp.height },
+          })
           return
         }
         if (e.key === 'Enter' && pp.height >= 20) {

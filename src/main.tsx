@@ -17,13 +17,22 @@ if (import.meta.env.DEV) {
     import('@/tools/state'),
     import('@/lib/ops'),
     import('@/data/catalog'),
-  ]).then(([ui, project, inter, ops, cat]) => {
+    import('@/dev/exportShell'),
+  ]).then(([ui, project, inter, ops, cat, dev]) => {
     ;(window as unknown as Record<string, unknown>).__vanlife = {
       ui: ui.useUI,
       project: project.useProjectStore,
       interaction: inter.useInteraction,
       ops,
       catalog: cat.catalog,
+      dev: {
+        exportShellGlb: async (vanId: string) => {
+          const buf = await dev.exportShellGlb(cat.catalog.vans[vanId] as never)
+          let bin = ''
+          new Uint8Array(buf).forEach((b) => (bin += String.fromCharCode(b)))
+          return btoa(bin)
+        },
+      },
     }
   })
 }

@@ -118,7 +118,8 @@ export function computeWarnings(
     // One entry per kind and item set: a second hit (say both arch and wall) extends the first message.
     const existing = out.find((w) => w.id === id)
     if (existing) {
-      if (!existing.message.includes(message)) existing.message += `; ${message.charAt(0).toLowerCase()}${message.slice(1)}`
+      if (!existing.message.includes(message))
+        existing.message += `; ${message.charAt(0).toLowerCase()}${message.slice(1)}`
       return
     }
     out.push({ id, kind, severity, itemIds, message, at, dismissed: dismissedFor(kind, itemIds) })

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { catalog } from '@/data/catalog'
 import { useUI } from '@/store/ui'
 import type { LightingPreset, TextureQuality } from '@/store/ui'
-import { useProject, getProject } from '@/store/project'
+import { useProject, useProjectStore, getProject } from '@/store/project'
 import { deleteFromLibrary, listLibrary, loadFromLibrary, saveToLibrary } from '@/store/persist'
 import type { LibraryEntry } from '@/store/persist'
 import { createExtrusion } from '@/tools/actions'
@@ -218,6 +218,7 @@ export function ProjectsDialog() {
   const [lib, setLib] = useState<LibraryEntry[]>(() => listLibrary())
   const current = useProject((p) => p)
   const refresh = () => setLib(listLibrary())
+  const [newVan, setNewVan] = useState(current.vanId)
   return (
     <Modal title="Projects" onClose={close}>
       <div className="mb-4 space-y-2 rounded-lg bg-black/[0.03] p-3">
@@ -226,9 +227,7 @@ export function ProjectsDialog() {
           <input
             value={current.customer ?? ''}
             onChange={(e) => {
-              void import('@/store/project').then((m) =>
-                m.useProjectStore.getState().apply((p) => ({ ...p, customer: e.target.value || undefined })),
-              )
+              useProjectStore.getState().apply((p) => ({ ...p, customer: e.target.value || undefined }))
             }}
             onKeyDown={(e) => e.stopPropagation()}
             className="mt-0.5 w-full rounded border border-line bg-white px-2 py-1"
@@ -245,9 +244,21 @@ export function ProjectsDialog() {
           >
             Save current
           </Btn>
+          <select
+            aria-label="Van for a new project"
+            value={newVan}
+            onChange={(e) => setNewVan(e.target.value)}
+            className="min-w-0 max-w-52 rounded border border-line bg-white px-1.5 py-1 text-[12px]"
+          >
+            {Object.values(catalog.vans).map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
           <Btn
             onClick={() => {
-              newProject()
+              newProject(newVan)
               close()
             }}
           >

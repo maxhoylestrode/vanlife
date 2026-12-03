@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "large-panel-van-lwb-high-gltf",
+  "name": "Large panel van, high roof, long wheelbase (glTF shell demo)",
+  "description": "Same data as the procedural van, but the shell comes from public/models/large-panel-van-lwb-high.glb. It exists to prove the glTF pipeline and as a template for modelled shells.",
+  "shellGltf": "/models/large-panel-van-lwb-high.glb",
+  "dimensions": {
+    "lengthMm": 4307,
+    "widthFloorMm": 1740,
+    "widthMaxMm": 1787,
+    "heightMm": 1974,
+    "wheelbaseMm": 4325,
+    "variant": "LWB / high roof",
+    "wallTopMm": 1450
+  },
+  "profile": [
+    [870, 0],
+    [893.5, 850],
+    [890, 1450],
+    [820, 1800],
+    [600, 1925],
+    [300, 1962],
+    [0, 1974]
+  ],
+  "wheelArches": [
+    {
+      "side": "left",
+      "zStart": 1200,
+      "length": 800,
+      "height": 380,
+      "intrusionMm": 218
+    },
+    {
+      "side": "right",
+      "zStart": 1200,
+      "length": 800,
+      "height": 380,
+      "intrusionMm": 218
+    }
+  ],
+  "ribs": [
+    {
+      "z": 350,
+      "depthMm": 22,
+      "widthMm": 60
+    },
+    {
+      "z": 900,
+      "depthMm": 22,
+      "widthMm": 60
+    },
+    {
+      "z": 2100,
+      "depthMm": 22,
+      "widthMm": 60
+    },
+    {
+      "z": 3500,
+      "depthMm": 22,
+      "widthMm": 60
+    },
+    {
+      "z": 4000,
+      "depthMm": 22,
+      "widthMm": 60
+    }
+  ],
+  "doors": {
+    "rear": {
+      "widthMm": 1555,
+      "heightMm": 1846
+    },
+    "side": {
+      "side": "left",
+      "zStart": 2150,
+      "widthMm": 1260,
+      "heightMm": 1818
+    },
+    "bulkhead": {
+      "widthMm": 0,
+      "heightMm": 0
+    }
+  },
+  "payloadKg": 1085,
+  "unusableZones": [],
+  "quality": {
+    "dimensions.widthMaxMm": "single-source",
+    "dimensions.lengthMm": "single-source",
+    "dimensions.heightMm": "single-source",
+    "dimensions.widthFloorMm": "estimated",
+    "dimensions.wheelbaseMm": "single-source",
+    "wheelArches.betweenArchesWidth": "verified",
+    "wheelArches.zStart": "estimated",
+    "wheelArches.length": "estimated",
+    "wheelArches.height": "estimated",
+    "ribs": "estimated",
+    "profile": "estimated",
+    "doors.rear": "single-source",
+    "doors.side.size": "single-source",
+    "doors.side.zStart": "estimated",
+    "payloadKg": "single-source"
+  },
+  "notes": [
+    "Length and height use the more conservative of two published figures (manufacturer-derived 4,410 x 2,009 mm vs 4,307 x 1,974 mm). Measure your own van.",
+    "Roof curve, wall shape, wheel arch position and size, and rib positions are estimates, not published figures.",
+    "Payload is the best-case 3.5 t RWD L3 figure. Your van's plate weight will be lower once options, fuel and occupants are counted."
+  ]
+}

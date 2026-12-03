@@ -67,9 +67,13 @@ export async function exportQuotePdf() {
     if (blob) {
       const img = await blobToDataUrl(blob)
       const props = doc.getImageProperties(img)
-      const iw = W - 2 * M
-      const ih = Math.min(95, (props.height / props.width) * iw)
-      doc.addImage(img, 'PNG', M, y, iw, ih, undefined, 'FAST')
+      // Fit inside the page width and a 95 mm band without stretching.
+      const maxW = W - 2 * M
+      const maxH = 95
+      const scale = Math.min(maxW / props.width, maxH / props.height)
+      const iw = props.width * scale
+      const ih = props.height * scale
+      doc.addImage(img, 'PNG', M + (maxW - iw) / 2, y, iw, ih, undefined, 'FAST')
       y += ih + 6
     }
   } catch {

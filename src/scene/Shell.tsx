@@ -11,6 +11,9 @@ import { buildShellGeometries, SHELL_NODES } from './shellGeo'
 
 export const noRaycast = () => null
 
+/** Root-relative paths in van data ("/models/x.glb") follow the deploy base path. */
+const assetUrl = (u: string) => (u.startsWith('/') ? import.meta.env.BASE_URL + u.slice(1) : u)
+
 const DEFAULT_FINISH: Record<SurfaceId, string> = {
   floor: '#6c7075',
   wall_left: '#d4d6d8',
@@ -70,7 +73,10 @@ function GltfShell({ url }: { url: string }) {
   const scene = useMemo(() => gltf.scene.clone(true), [gltf.scene])
   const quality = useUI((s) => s.settings.textureQuality)
   const layersByNode = useProject((p) => p.surfaces)
+  const cutaway = useUI((s) => s.settings.cutaway)
   useEffect(() => {
+    // Same free cutaway as the procedural shell: needs outward-facing normals (see docs/van-shell-spec.md).
+    const side = cutaway ? THREE.BackSide : THREE.DoubleSide
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
@@ -79,8 +85,8 @@ function GltfShell({ url }: { url: string }) {
         const surface = name as SurfaceId
         const layer = visibleLayer(layersByNode[surface]?.layers)
         mesh.material = layer
-          ? getMaterial({ id: layer.materialId, tint: layer.tint }, quality, THREE.DoubleSide)
-          : plainMaterial(DEFAULT_FINISH[surface], { roughness: 0.75 })
+          ? getMaterial({ id: layer.materialId, tint: layer.tint }, quality, side)
+          : Object.assign(plainMaterial(DEFAULT_FINISH[surface], { roughness: 0.75 }).clone(), { side })
         mesh.userData.surface = surface
         mesh.receiveShadow = true
       } else if (name.startsWith('arch_')) {
@@ -91,7 +97,7 @@ function GltfShell({ url }: { url: string }) {
         mesh.raycast = noRaycast
       }
     })
-  }, [scene, layersByNode, quality])
+  }, [scene, layersByNode, quality, cutaway])
   return <primitive object={scene} scale={1000} />
 }
 
@@ -197,7 +203,7 @@ export function Shell() {
       {van.shellGltf ? (
         <GltfBoundary fallback={procedural}>
           <Suspense fallback={procedural}>
-            <GltfShell url={van.shellGltf} />
+            <GltfShell url={assetUrl(van.shellGltf)} />
           </Suspense>
         </GltfBoundary>
       ) : (

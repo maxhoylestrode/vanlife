@@ -10,10 +10,8 @@ type V3 = [number, number, number]
 
 /** A box mesh with real-world UVs. Geometry is created per size and disposed on unmount. */
 function B({ s, p = [0, 0, 0], m, cast = true }: { s: V3; p?: V3; m: THREE.Material; cast?: boolean }) {
-  const geo = useMemo(
-    () => boxGeo(Math.max(s[0], 0.5), Math.max(s[1], 0.5), Math.max(s[2], 0.5)),
-    [s[0], s[1], s[2]],
-  ) // eslint-disable-line react-hooks/exhaustive-deps
+  const [sx, sy, sz] = s
+  const geo = useMemo(() => boxGeo(Math.max(sx, 0.5), Math.max(sy, 0.5), Math.max(sz, 0.5)), [sx, sy, sz])
   useEffect(() => () => geo.dispose(), [geo])
   return <mesh geometry={geo} material={m} position={p} castShadow={cast} receiveShadow />
 }
