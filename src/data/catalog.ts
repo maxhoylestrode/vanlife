@@ -72,4 +72,7 @@ export const catalog: Catalog = buildCatalog(
   sheetsJson as unknown[],
 )
 
-export const DEFAULT_VAN_ID = Object.keys(catalog.vans)[0] as string
+/** The bundled Sprinter-class van (modelled shell) when present, else the first van file. */
+export const DEFAULT_VAN_ID = (
+  catalog.vans['large-panel-van-lwb-high'] ? 'large-panel-van-lwb-high' : Object.keys(catalog.vans)[0]
+) as string

@@ -1,9 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "large-panel-van-lwb-high-gltf",
-  "name": "Large panel van, high roof, long wheelbase (glTF shell demo)",
-  "description": "Same data as the procedural van, but the shell comes from public/models/large-panel-van-lwb-high.glb. It exists to prove the glTF pipeline and as a template for modelled shells.",
-  "shellGltf": "/models/large-panel-van-lwb-high.glb",
+  "name": "Large panel van, high roof, long wheelbase (simple generated shell)",
+  "description": "Same data as the main van, drawn with the simple shell generated in code from the numbers instead of the modelled GLB. Lighter on slow machines. The id is kept from an older glTF demo entry so saved projects still open.",
   "dimensions": {
     "lengthMm": 4307,
     "widthFloorMm": 1740,

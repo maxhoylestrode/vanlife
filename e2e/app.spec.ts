@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addParts, items, openFresh, selection, top, topView } from './helpers'
+import { addParts, itemMeshNames, items, meshNames, openFresh, selection, top, topView } from './helpers'
 
 test.describe('van planner', () => {
   test.beforeEach(async ({ page }) => {
@@ -187,12 +187,32 @@ test.describe('van planner', () => {
     expect(await items(other)).toHaveLength(1)
   })
 
-  test('a van with a glTF shell loads the model file', async ({ page }) => {
-    const glb = page.waitForResponse((r) => r.url().endsWith('.glb') && r.ok())
+  test('the default van draws its modelled shell, the simple-shell van still works', async ({ page }) => {
+    const names = () => meshNames(page)
+    await expect.poll(names, { timeout: 15_000 }).toContain('side_door_seal')
+    expect(await names()).toEqual(expect.arrayContaining(['floor', 'wall_left', 'arch_left', 'ribs']))
     await page.getByRole('button', { name: 'Projects' }).click()
     await page.getByLabel('Van for a new project').selectOption('large-panel-van-lwb-high-gltf')
     await page.getByRole('button', { name: 'New project' }).click()
-    await glb
+    await expect.poll(names).toContain('side_door_aperture')
+    expect(await names()).not.toContain('side_door_seal')
+  })
+
+  test('parts draw their GLB model, and fall back to the simple shape if it fails', async ({ page }) => {
+    const meshesOf = (id: string) => itemMeshNames(page, id)
+    await addParts(page, [{ part: 'sink-unit', pos: [-600, 430, 1500], yaw: 90 }])
+    const [sink] = await items(page)
+    await expect.poll(() => meshesOf(sink.id), { timeout: 15_000 }).toContain('top')
+    // Block one model: that part must still be drawn, with the procedural template.
+    await page.route('**/models/parts/fridge-slot.glb', (r) => r.abort())
+    const warnings: string[] = []
+    page.on('console', (m) => m.type() === 'warning' && warnings.push(m.text()))
+    await addParts(page, [{ part: 'fridge-slot', pos: [-600, 410, 2500], yaw: 90 }])
+    const fridge = (await items(page))[1]
+    await expect.poll(() => warnings.some((w) => w.includes('fridge-slot.glb'))).toBe(true)
+    const drawn = await meshesOf(fridge.id)
+    expect(drawn.length).toBeGreaterThan(2)
+    expect(drawn).not.toContain('fridge_frame')
   })
 
   test('settings: white-label name shows in the top bar', async ({ page }) => {

@@ -10,6 +10,8 @@ declare global {
       interaction: { getState: () => Record<string, any> }
       ops: Record<string, any>
       catalog: Record<string, any>
+      sceneRoot: () => any
+      setView: (pos: [number, number, number], target: [number, number, number]) => void
     }
   }
 }
@@ -65,3 +67,22 @@ export async function topView(page: Page) {
   await page.waitForFunction(() => window.__vanlife.ui.getState().cameraMode === 'top')
   await page.waitForTimeout(700)
 }
+
+/** Names of every mesh in the 3D scene. */
+export const meshNames = (page: Page) =>
+  page.evaluate(() => {
+    const out: string[] = []
+    window.__vanlife.sceneRoot()?.traverse((o: any) => o.isMesh && out.push(o.name))
+    return out as string[]
+  })
+
+/** Names of the meshes drawn for one placed item. */
+export const itemMeshNames = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const out: string[] = []
+    window.__vanlife.sceneRoot()?.traverse((o: any) => {
+      if (o.userData?.itemId !== id) return
+      o.traverse((m: any) => m.isMesh && out.push(m.name || '(unnamed)'))
+    })
+    return out as string[]
+  }, id)

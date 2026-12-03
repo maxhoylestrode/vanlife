@@ -3,6 +3,7 @@
   "id": "large-panel-van-lwb-high",
   "name": "Large panel van, high roof, long wheelbase",
   "description": "Rear-wheel-drive 3.5 t large panel van, long wheelbase (L3), high roof (H2). Internal planning data is based on the 2018-on Sprinter-class van.",
+  "shellGltf": "/models/vans/large-panel-van-lwb-high.glb",
   "dimensions": {
     "lengthMm": 4307,
     "widthFloorMm": 1740,
