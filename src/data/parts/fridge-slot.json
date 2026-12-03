@@ -1,0 +1,120 @@
+{
+  "kind": "item",
+  "tags": [
+    "fridge",
+    "appliance"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [
+    {
+      "name": "Fridge door",
+      "face": "z+",
+      "depth": 350,
+      "kind": "door-swing"
+    }
+  ],
+  "description": "Housing for a compressor fridge, with the fridge included.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Housing",
+      "default": "plywood"
+    },
+    {
+      "slot": "front",
+      "label": "Fridge door",
+      "default": "mdf-white"
+    }
+  ],
+  "mount": "floor",
+  "id": "fridge-slot",
+  "name": "Fridge slot",
+  "category": "kitchen",
+  "render": {
+    "template": "fridge"
+  },
+  "dims": {
+    "x": {
+      "min": 450,
+      "max": 700,
+      "step": 10,
+      "default": 540
+    },
+    "y": {
+      "min": 500,
+      "max": 900,
+      "step": 10,
+      "default": 820
+    },
+    "z": {
+      "min": 450,
+      "max": 650,
+      "step": 10,
+      "default": 550
+    }
+  },
+  "orientToWall": true,
+  "mass": "18 + w*h*d/1e9*60",
+  "cost": "380 + w*h*d/1e9*150",
+  "cutList": [
+    {
+      "name": "Housing sides",
+      "qty": "2",
+      "length": "h",
+      "width": "d",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Housing top and bottom",
+      "qty": "2",
+      "length": "w-36",
+      "width": "d",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "kind": "item",
+  "tags": [
+    "shelf"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "Simple wall shelf.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Board",
+      "default": "birch-ply"
+    }
+  ],
+  "mount": "wall",
+  "id": "shelf",
+  "name": "Shelf",
+  "category": "storage",
+  "render": {
+    "template": "shelf"
+  },
+  "dims": {
+    "x": {
+      "min": 200,
+      "max": 1500,
+      "step": 10,
+      "default": 800
+    },
+    "y": {
+      "min": 12,
+      "max": 40,
+      "step": 2,
+      "default": 18
+    },
+    "z": {
+      "min": 100,
+      "max": 400,
+      "step": 10,
+      "default": 200
+    }
+  },
+  "defaultMountY": 1000,
+  "mass": "w*h*d/1e9*600 + 0.3",
+  "cost": "w*d/1e6*22 + 4",
+  "cutList": [
+    {
+      "name": "Shelf board",
+      "qty": "1",
+      "length": "w",
+      "width": "d",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "birch-18"
+    }
+  ]
+}

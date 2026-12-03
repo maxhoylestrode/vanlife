@@ -1,0 +1,89 @@
+{
+  "kind": "item",
+  "tags": [
+    "tap"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "Mixer tap. Only fits on a sink unit.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Finish",
+      "default": "steel"
+    }
+  ],
+  "mount": "item",
+  "id": "tap",
+  "name": "Tap",
+  "category": "kitchen",
+  "render": {
+    "template": "tap"
+  },
+  "dims": {
+    "x": {
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "default": 40
+    },
+    "y": {
+      "min": 100,
+      "max": 250,
+      "step": 10,
+      "default": 180
+    },
+    "z": {
+      "min": 40,
+      "max": 200,
+      "step": 10,
+      "default": 120
+    }
+  },
+  "parentTags": [
+    "sink"
+  ],
+  "mass": "0.4",
+  "cost": "28"
+}

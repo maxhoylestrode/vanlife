@@ -1,0 +1,124 @@
+{
+  "kind": "item",
+  "tags": [
+    "bed",
+    "sleeping"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "Fixed bed deck with a mattress and open storage (a garage) underneath.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Frame",
+      "default": "plywood"
+    },
+    {
+      "slot": "mattress",
+      "label": "Mattress",
+      "default": "fabric"
+    }
+  ],
+  "mount": "floor",
+  "id": "bed-platform",
+  "name": "Bed platform",
+  "category": "sleeping",
+  "render": {
+    "template": "bed",
+    "params": {
+      "mattress": 150
+    }
+  },
+  "dims": {
+    "x": {
+      "min": 600,
+      "max": 1787,
+      "step": 10,
+      "default": 1400
+    },
+    "y": {
+      "min": 400,
+      "max": 1400,
+      "step": 10,
+      "default": 950
+    },
+    "z": {
+      "min": 1000,
+      "max": 2300,
+      "step": 10,
+      "default": 1900
+    }
+  },
+  "mass": "(w*d/1e6)*(8+18*0.6) + 2*(w+d)*(h-170)/1e6*12*0.6",
+  "cost": "w*d/1e6*110 + (w*d + 2*(w+d)*(h-170))/1e6*14.1",
+  "cutList": [
+    {
+      "name": "Deck",
+      "qty": "1",
+      "length": "d",
+      "width": "w",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Side frames",
+      "qty": "2",
+      "length": "d",
+      "width": "h-188",
+      "thicknessMm": 12,
+      "materialSlot": "body",
+      "sheetId": "ply-12"
+    },
+    {
+      "name": "End frames",
+      "qty": "2",
+      "length": "w-24",
+      "width": "h-188",
+      "thicknessMm": 12,
+      "materialSlot": "body",
+      "sheetId": "ply-12"
+    }
+  ]
+}

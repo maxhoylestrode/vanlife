@@ -1,0 +1,139 @@
+{
+  "kind": "item",
+  "tags": [
+    "base-unit",
+    "cabinet"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [
+    {
+      "name": "Door swing",
+      "face": "z+",
+      "depth": 300,
+      "kind": "door-swing"
+    }
+  ],
+  "description": "Floor-standing cabinet with doors. Sits against the wall and faces into the van.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Carcass",
+      "default": "plywood"
+    },
+    {
+      "slot": "front",
+      "label": "Doors",
+      "default": "mdf-sage"
+    }
+  ],
+  "mount": "floor",
+  "id": "base-cabinet",
+  "name": "Base cabinet",
+  "category": "storage",
+  "render": {
+    "template": "cabinet"
+  },
+  "dims": {
+    "x": {
+      "min": 300,
+      "max": 1200,
+      "step": 10,
+      "default": 600
+    },
+    "y": {
+      "min": 500,
+      "max": 1000,
+      "step": 10,
+      "default": 780
+    },
+    "z": {
+      "min": 300,
+      "max": 700,
+      "step": 10,
+      "default": 500
+    }
+  },
+  "orientToWall": true,
+  "mass": "(2*h*d + 2*(w-36)*d + w*h)/1e6*18*0.6 + w*h/1e6*6*0.6 + 3",
+  "cost": "(2*h*d + 2*(w-36)*d + w*h)/1e6*14 + w*h/1e6*6*6.3 + 25",
+  "cutList": [
+    {
+      "name": "Side panels",
+      "qty": "2",
+      "length": "h",
+      "width": "d",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Top and bottom",
+      "qty": "2",
+      "length": "w-36",
+      "width": "d",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Door",
+      "qty": "ceil(w/600)",
+      "length": "h-4",
+      "width": "w/ceil(w/600)-3",
+      "thicknessMm": 18,
+      "materialSlot": "front",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Back panel",
+      "qty": "1",
+      "length": "h",
+      "width": "w",
+      "thicknessMm": 6,
+      "materialSlot": "body",
+      "sheetId": "ply-6"
+    }
+  ],
+  "acceptsCutouts": false
+}

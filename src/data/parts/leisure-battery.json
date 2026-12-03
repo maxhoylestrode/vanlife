@@ -1,0 +1,81 @@
+{
+  "kind": "item",
+  "tags": [
+    "battery",
+    "electrical"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "100 Ah-class lithium leisure battery.",
+  "materialSlots": [],
+  "mount": "any",
+  "id": "leisure-battery",
+  "name": "Leisure battery",
+  "category": "electrical",
+  "render": {
+    "template": "battery"
+  },
+  "dims": {
+    "x": {
+      "min": 300,
+      "max": 400,
+      "step": 5,
+      "default": 330
+    },
+    "y": {
+      "min": 150,
+      "max": 250,
+      "step": 5,
+      "default": 215
+    },
+    "z": {
+      "min": 160,
+      "max": 260,
+      "step": 5,
+      "default": 175
+    }
+  },
+  "mass": "w*h*d/1e9*2000",
+  "cost": "w*h*d/1e9*20000"
+}

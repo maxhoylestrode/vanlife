@@ -1,0 +1,89 @@
+{
+  "kind": "cutout",
+  "tags": [
+    "window",
+    "cutout"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "Fixed window cut into the van wall.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Frame",
+      "default": "mdf-charcoal"
+    }
+  ],
+  "mount": "wall",
+  "id": "window",
+  "name": "Window",
+  "category": "openings",
+  "render": {
+    "template": "window"
+  },
+  "dims": {
+    "x": {
+      "min": 300,
+      "max": 1000,
+      "step": 10,
+      "default": 700
+    },
+    "y": {
+      "min": 250,
+      "max": 700,
+      "step": 10,
+      "default": 450
+    },
+    "z": {
+      "min": 20,
+      "max": 60,
+      "step": 5,
+      "default": 40
+    }
+  },
+  "defaultMountY": 1000,
+  "orientToWall": true,
+  "mass": "w*h/1e6*20",
+  "cost": "120 + w*h/1e6*180"
+}

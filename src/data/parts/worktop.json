@@ -1,0 +1,101 @@
+{
+  "kind": "item",
+  "tags": [
+    "worktop"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "Counter top that sits on base units or a bench.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Top",
+      "default": "birch-ply"
+    }
+  ],
+  "mount": "item",
+  "id": "worktop",
+  "name": "Worktop",
+  "category": "kitchen",
+  "render": {
+    "template": "worktop"
+  },
+  "dims": {
+    "x": {
+      "min": 300,
+      "max": 1787,
+      "step": 10,
+      "default": 1200
+    },
+    "y": {
+      "min": 20,
+      "max": 50,
+      "step": 2,
+      "default": 38
+    },
+    "z": {
+      "min": 300,
+      "max": 700,
+      "step": 10,
+      "default": 550
+    }
+  },
+  "parentTags": [
+    "base-unit"
+  ],
+  "acceptsCutouts": true,
+  "mass": "w*h*d/1e9*700",
+  "cost": "w*d/1e6*70",
+  "cutList": [
+    {
+      "name": "Worktop board",
+      "qty": "1",
+      "length": "w",
+      "width": "d",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "birch-18"
+    }
+  ]
+}

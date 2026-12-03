@@ -1,0 +1,81 @@
+{
+  "kind": "cutout",
+  "tags": [
+    "vent",
+    "cutout"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "Roof vent or rooflight cut into the roof.",
+  "materialSlots": [],
+  "mount": "ceiling",
+  "id": "roof-vent",
+  "name": "Roof vent",
+  "category": "openings",
+  "render": {
+    "template": "vent"
+  },
+  "dims": {
+    "x": {
+      "min": 300,
+      "max": 700,
+      "step": 10,
+      "default": 400
+    },
+    "y": {
+      "min": 20,
+      "max": 120,
+      "step": 5,
+      "default": 60
+    },
+    "z": {
+      "min": 300,
+      "max": 700,
+      "step": 10,
+      "default": 400
+    }
+  },
+  "mass": "4.5",
+  "cost": "180"
+}

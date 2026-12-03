@@ -1,0 +1,90 @@
+{
+  "kind": "item",
+  "tags": [
+    "hob"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "Two-burner hob for a worktop.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Finish",
+      "default": "steel"
+    }
+  ],
+  "mount": "item",
+  "id": "hob-top",
+  "name": "Hob (worktop)",
+  "category": "kitchen",
+  "render": {
+    "template": "hobtop"
+  },
+  "dims": {
+    "x": {
+      "min": 300,
+      "max": 600,
+      "step": 10,
+      "default": 450
+    },
+    "y": {
+      "min": 30,
+      "max": 90,
+      "step": 5,
+      "default": 50
+    },
+    "z": {
+      "min": 300,
+      "max": 520,
+      "step": 10,
+      "default": 350
+    }
+  },
+  "parentTags": [
+    "worktop",
+    "base-unit"
+  ],
+  "mass": "4",
+  "cost": "95"
+}

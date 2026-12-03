@@ -1,0 +1,81 @@
+{
+  "kind": "item",
+  "tags": [
+    "inverter",
+    "electrical"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "1500 W pure sine inverter/charger.",
+  "materialSlots": [],
+  "mount": "any",
+  "id": "inverter",
+  "name": "Inverter",
+  "category": "electrical",
+  "render": {
+    "template": "inverter"
+  },
+  "dims": {
+    "x": {
+      "min": 200,
+      "max": 450,
+      "step": 5,
+      "default": 300
+    },
+    "y": {
+      "min": 80,
+      "max": 200,
+      "step": 5,
+      "default": 120
+    },
+    "z": {
+      "min": 150,
+      "max": 350,
+      "step": 5,
+      "default": 220
+    }
+  },
+  "mass": "w*h*d/1e9*820",
+  "cost": "w*h*d/1e9*35000"
+}

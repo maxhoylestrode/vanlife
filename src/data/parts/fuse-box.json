@@ -1,0 +1,81 @@
+{
+  "kind": "item",
+  "tags": [
+    "fusebox",
+    "electrical"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "Distribution fuse box.",
+  "materialSlots": [],
+  "mount": "any",
+  "id": "fuse-box",
+  "name": "Fuse box",
+  "category": "electrical",
+  "render": {
+    "template": "fusebox"
+  },
+  "dims": {
+    "x": {
+      "min": 100,
+      "max": 300,
+      "step": 5,
+      "default": 200
+    },
+    "y": {
+      "min": 60,
+      "max": 150,
+      "step": 5,
+      "default": 100
+    },
+    "z": {
+      "min": 40,
+      "max": 120,
+      "step": 5,
+      "default": 60
+    }
+  },
+  "mass": "1.2",
+  "cost": "65"
+}

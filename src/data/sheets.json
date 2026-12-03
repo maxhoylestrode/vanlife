@@ -1,0 +1,47 @@
+[
+  {
+    "id": "ply-18",
+    "name": "18 mm plywood sheet",
+    "materialId": "plywood",
+    "thicknessMm": 18,
+    "widthMm": 2440,
+    "heightMm": 1220,
+    "price": 42
+  },
+  {
+    "id": "ply-12",
+    "name": "12 mm plywood sheet",
+    "materialId": "plywood",
+    "thicknessMm": 12,
+    "widthMm": 2440,
+    "heightMm": 1220,
+    "price": 30
+  },
+  {
+    "id": "ply-6",
+    "name": "6 mm plywood sheet",
+    "materialId": "plywood",
+    "thicknessMm": 6,
+    "widthMm": 2440,
+    "heightMm": 1220,
+    "price": 19
+  },
+  {
+    "id": "birch-18",
+    "name": "18 mm birch ply sheet",
+    "materialId": "birch-ply",
+    "thicknessMm": 18,
+    "widthMm": 2440,
+    "heightMm": 1220,
+    "price": 68
+  },
+  {
+    "id": "mdf-18",
+    "name": "18 mm MDF sheet",
+    "materialId": "mdf-white",
+    "thicknessMm": 18,
+    "widthMm": 2440,
+    "heightMm": 1220,
+    "price": 27
+  }
+]

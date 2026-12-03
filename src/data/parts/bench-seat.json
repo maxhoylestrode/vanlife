@@ -1,0 +1,123 @@
+{
+  "kind": "item",
+  "tags": [
+    "bench",
+    "base-unit",
+    "seat"
+  ],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "name": "front",
+      "at": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "name": "back",
+      "at": [
+        0,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "name": "left",
+      "at": [
+        -0.5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "right",
+      "at": [
+        0.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "clearances": [],
+  "description": "Seat bench with a lift-up lid and storage inside.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Carcass",
+      "default": "plywood"
+    },
+    {
+      "slot": "cushion",
+      "label": "Cushion",
+      "default": "fabric"
+    }
+  ],
+  "mount": "floor",
+  "id": "bench-seat",
+  "name": "Bench seat with storage",
+  "category": "seating",
+  "render": {
+    "template": "bench"
+  },
+  "dims": {
+    "x": {
+      "min": 600,
+      "max": 1787,
+      "step": 10,
+      "default": 1100
+    },
+    "y": {
+      "min": 350,
+      "max": 550,
+      "step": 10,
+      "default": 450
+    },
+    "z": {
+      "min": 350,
+      "max": 700,
+      "step": 10,
+      "default": 500
+    }
+  },
+  "orientToWall": true,
+  "mass": "(2*h*d + 2*w*h + 2*(w-36)*d)/1e6*18*0.6 + w*d/1e6*6",
+  "cost": "(2*h*d + 2*w*h + 2*(w-36)*d)/1e6*14 + w*d/1e6*85",
+  "cutList": [
+    {
+      "name": "Side panels",
+      "qty": "2",
+      "length": "h-18",
+      "width": "d",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Front and back",
+      "qty": "2",
+      "length": "w",
+      "width": "h-18",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Lid and base",
+      "qty": "2",
+      "length": "w-36",
+      "width": "d-36",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    }
+  ]
+}
