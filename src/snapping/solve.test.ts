@@ -111,15 +111,28 @@ describe('placement snapping', () => {
     expect(near.position.z).toBeCloseTo(2000)
     expect(near.position.y - near.extents.y / 2).toBeCloseTo(860)
     expect(near.extents.x).toBeCloseTo(tapPart.dims.z.default)
-    // Far from the spot the tap goes roughly where it is dropped (edge snapping may nudge it), unturned.
-    const far = place(
+    // Dropped right on the basin (in front of the spot) it still goes to the spot.
+    const onBasin = place(
       'tap',
-      { point: { x: 500, y: 860, z: 2200 }, surface: { kind: 'item', itemId: sink.id, topFace: true } },
+      {
+        point: { x: 600 - 0.06 * 500, y: 860, z: 2000 },
+        surface: { kind: 'item', itemId: sink.id, topFace: true },
+      },
       { items: [sink] },
     )
-    expect(far.yaw).toBe(0)
-    expect(Math.abs(far.position.z - 2200)).toBeLessThan(60)
-    expect(far.position.x).toBeLessThan(600)
+    expect(onBasin.position.x).toBeCloseTo(near.position.x)
+    expect(onBasin.position.z).toBeCloseTo(near.position.z)
+    expect(onBasin.yaw).toBe(270)
+    // With object snapping off the tap goes where it is dropped, unturned.
+    const free = place(
+      'tap',
+      { point: { x: 500, y: 860, z: 2100 }, surface: { kind: 'item', itemId: sink.id, topFace: true } },
+      { items: [sink], snap: false },
+    )
+    expect(free.yaw).toBe(0)
+    expect(free.parentId).toBe(sink.id)
+    expect(free.position.x).toBeCloseTo(500)
+    expect(free.position.z).toBeCloseTo(2100)
   })
 
   it('also sits a tap on a worktop', () => {

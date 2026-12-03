@@ -26,6 +26,19 @@ describe('warnings', () => {
   it('flags a tap with no sink', () => {
     expect(kinds([makeItem('tap', { x: 0, y: 900, z: 3000 })])).toContain('mount-missing')
   })
+  it('accepts a tap on a sink unit or a worktop', () => {
+    const sink = makeItem('sink-unit', { x: 0, y: 430, z: 3000 })
+    const tapOnSink = { ...makeItem('tap', { x: 0, y: 950, z: 2824 }), parentId: sink.id }
+    const mountWarnings = (items: Parameters<typeof projectWith>[0], id: string) =>
+      computeWarnings(projectWith(items), catalog).filter(
+        (w) => w.kind === 'mount-missing' && w.itemIds.includes(id),
+      )
+    expect(mountWarnings([sink, tapOnSink], tapOnSink.id)).toEqual([])
+    const top = makeItem('worktop', { x: 0, y: 880, z: 2000 })
+    const tapOnTop = { ...makeItem('tap', { x: 0, y: 989, z: 2000 }), parentId: top.id }
+    expect(mountWarnings([top, tapOnTop], tapOnTop.id)).toEqual([])
+    expect(mountWarnings([top, { ...tapOnTop, parentId: undefined }], tapOnTop.id)).toHaveLength(1)
+  })
   it('flags wall parts not touching a wall', () => {
     expect(kinds([makeItem('wall-cabinet', { x: 0, y: 1500, z: 3000 })])).toContain('mount-missing')
   })

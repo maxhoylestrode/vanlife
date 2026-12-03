@@ -204,9 +204,6 @@ function parentAllows(parent: PlacedItem, input: PlaceInput): boolean {
   return (input.parentTags ?? []).some((t) => tags.includes(t))
 }
 
-/** How close (mm, in plan) the cursor must come to a parent's mounting spot to snap onto it. */
-export const MOUNT_SNAP_MM = 160
-
 /**
  * A mounting spot on the parent for this part: the parent's snap point named after one of the part's tags
  * (the sink unit's "tap" point, behind the basin), in world millimetres. The point's `at` is a fraction of
@@ -224,8 +221,10 @@ export function mountSpot(parent: PlacedItem, input: Pick<PlaceInput, 'tags' | '
 function placeOnItem(parent: PlacedItem, input: PlaceInput): Placement {
   const { ctx, size, hit } = input
   const spot = mountSpot(parent, input)
-  if (spot && Math.hypot(hit.point.x - spot.x, hit.point.z - spot.z) <= MOUNT_SNAP_MM) {
-    // On the spot: face the same way as the parent (a tap's spout over the basin).
+  if (spot && ctx.settings.snapToObjects) {
+    // A parent with a spot for this part takes it there wherever it is dropped on the parent's top (a tap
+    // dropped on the basin goes behind it), facing the way the parent faces so a tap's spout is over the
+    // basin. With object snapping off it goes where it is dropped.
     const yaw = normaliseYaw(input.manualYawIsAbsolute ? parent.yaw : parent.yaw + input.manualYaw)
     const ext = itemExtents({ size, yaw })
     const position = v3(spot.x, itemAABB(parent).max.y + ext.y / 2, spot.z)

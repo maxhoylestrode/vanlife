@@ -89,9 +89,10 @@ bench tank battery inverter fusebox tap window vent bed`. Dimensions come from t
 floor abs sqrt`. No code is evaluated.
 - `cutList`: panels with formula `qty`, `length`, `width`, the material slot and the sheet (`sheetId`).
 - `clearances`, `snapPoints`, `materialSlots`, `tags`, `kind` (`cutout` for windows and vents).
-- `snapPoints` are named spots as fractions of the size. A child part with mount `item` that is dropped within
-  160 mm (in plan) of a parent's snap point named after one of the child's tags lands exactly there and turns
-  to face the way the parent faces. The sink unit's `tap` point is how the Tap finds its place.
+- `snapPoints` are named spots as fractions of the size. A child part with mount `item` dropped anywhere on
+  the top of a parent that has a snap point named after one of the child's tags lands exactly on that point
+  and turns to face the way the parent faces (with object snapping off it goes where it is dropped). The
+  sink unit's `tap` point is how the Tap finds its place behind the basin.
 
 ### A material or sheet
 
@@ -187,7 +188,8 @@ Honest list of what is not as good as it should be:
   handles and the carcass only: the drawer boxes and runners are in the cut list, mass and cost but are not
   drawn, and its pull-out clearance is a fixed 450 mm whatever the depth. The sink unit has no tap of its own: add the Tap part, which snaps onto the deck behind
   the basin. That spot is a fixed fraction of the sink's size, so on a sink resized far from its default depth
-  the tap can land a little off the basin's centre line or too close to the rim; drag it to fine-tune.
+  the tap can land a little off the basin's centre line or too close to the rim. Turn object snapping off in
+  Settings to put it somewhere else.
 - **Snapping is axis-aligned.** Parts can be rotated freely and still snap by their bounding box, which is
   approximate for angles that are not multiples of 90 degrees.
 - **The cut list is a simple shelf-packing estimate**, not an optimiser, and ignores grain direction. Order a
