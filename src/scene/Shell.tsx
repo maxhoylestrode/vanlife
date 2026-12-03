@@ -149,6 +149,24 @@ function ProceduralShell({ van }: { van: VanModel }) {
   )
 }
 
+let fadeTex: THREE.CanvasTexture | null = null
+/** Radial alpha so the ground dissolves into the background instead of ending in a hard horizon line. */
+function groundFade(): THREE.Texture {
+  if (fadeTex) return fadeTex
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const g = c.getContext('2d') as CanvasRenderingContext2D
+  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128)
+  grad.addColorStop(0, '#fff')
+  grad.addColorStop(0.3, '#fff')
+  grad.addColorStop(0.6, '#888')
+  grad.addColorStop(1, '#000')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 256, 256)
+  fadeTex = new THREE.CanvasTexture(c)
+  return fadeTex
+}
+
 /** Cab, wheels and ground so the van reads as a van from outside. Decorative only, never picked. */
 function VanContext({ van }: { van: VanModel }) {
   const L = van.dimensions.lengthMm
@@ -167,7 +185,7 @@ function VanContext({ van }: { van: VanModel }) {
         raycast={noRaycast}
       >
         <planeGeometry args={[40000, 40000]} />
-        <meshStandardMaterial color="#e6e3dc" roughness={1} />
+        <meshStandardMaterial color="#e6e3dc" roughness={1} alphaMap={groundFade()} transparent />
       </mesh>
       {/* Starts a little ahead of the bulkhead so its shadow does not fight with the bulkhead surface. */}
       <mesh position={[0, 380, L + 960]} material={body} raycast={noRaycast} castShadow>

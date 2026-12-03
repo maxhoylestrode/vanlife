@@ -2,7 +2,8 @@ import { Suspense, useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { Canvas, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, Stats } from '@react-three/drei'
-import { EffectComposer, N8AO } from '@react-three/postprocessing'
+import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 import { useUI } from '@/store/ui'
 import { useInteraction } from '@/tools/state'
 import { Interaction } from '@/tools/Interaction'
@@ -90,7 +91,8 @@ function Scene({ rootRef }: { rootRef: React.RefObject<THREE.Group | null> }) {
       <Bridge rootRef={rootRef} />
       {ssao && (
         <EffectComposer multisampling={0}>
-          <N8AO aoRadius={0.35} intensity={2.2} distanceFalloff={1} quality="medium" halfRes />
+          <N8AO aoRadius={0.5} intensity={3.2} distanceFalloff={1.2} quality="medium" halfRes />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         </EffectComposer>
       )}
     </>
@@ -125,7 +127,7 @@ export function Viewport() {
   return (
     <div className="relative h-full w-full" data-testid="viewport">
       <Canvas
-        shadows={shadows ? 'soft' : false}
+        shadows={shadows ? 'percentage' : false}
         dpr={[1, 2]}
         gl={{ preserveDrawingBuffer: true, antialias: true, powerPreference: 'high-performance' }}
         onContextMenu={(e) => e.preventDefault()}

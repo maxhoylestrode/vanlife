@@ -111,7 +111,7 @@ export async function startPathTrace(opts: TraceOptions): Promise<TraceRun> {
   scene.backgroundIntensity = 1
 
   if (preset.sun.intensity > 0) {
-    const sun = new THREE.DirectionalLight(preset.sun.colour, preset.sun.intensity * 2.2)
+    const sun = new THREE.DirectionalLight(preset.sun.colour, preset.sun.intensity * 2.3)
     sun.position.set(...preset.sun.pos)
     sun.target.position.set(0, 0, L / 2)
     scene.add(sun, sun.target)
