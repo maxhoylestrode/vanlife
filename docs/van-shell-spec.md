@@ -6,7 +6,7 @@ with no code changes.
 
 ```jsonc
 // src/data/vans/my-van.json
-{ "shellGltf": "/models/my-van.glb", /* ...the usual dimensions, still required... */ }
+{ "shellGltf": "/models/my-van.glb" /* ...the usual dimensions, still required... */ }
 ```
 
 The JSON dimensions are still required and still used for everything that is not drawing: snapping,
@@ -17,11 +17,11 @@ If the model and the numbers disagree, the numbers win and your furniture will a
 
 Metres in the file. Y up. The app converts to millimetres itself.
 
-| Axis | Direction | Origin |
-| ---- | --------- | ------ |
-| x    | across the van. **+x is the vehicle's left** (the side with the sliding door in the UK) | centre line = 0 |
-| y    | up | finished floor surface = 0 (floor panel top, not the chassis) |
-| z    | along the van, increasing toward the cab | inside face of the rear doors = 0 |
+| Axis | Direction                                                                               | Origin                                                        |
+| ---- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| x    | across the van. **+x is the vehicle's left** (the side with the sliding door in the UK) | centre line = 0                                               |
+| y    | up                                                                                      | finished floor surface = 0 (floor panel top, not the chassis) |
+| z    | along the van, increasing toward the cab                                                | inside face of the rear doors = 0                             |
 
 The interior is the space you can put furniture in: x from about -0.89 to +0.89, y from 0 to about 1.97,
 z from 0 to the bulkhead.
@@ -31,16 +31,16 @@ z from 0 to the bulkhead.
 Meshes are found by **name**, case-insensitive. Each of the first six is one mesh and is what the
 Surfaces tab re-textures (lining, flooring, paint).
 
-| Name          | What it is |
-| ------------- | ---------- |
-| `floor`       | Floor, interior face. |
-| `wall_left`   | Left wall (+x), including its share of the curved lower roof edge if you want. |
-| `wall_right`  | Right wall (-x). |
-| `roof`        | Roof, interior face. |
-| `bulkhead`    | Wall behind the cab. |
-| `rear_doors`  | Inside of the rear doors. |
+| Name                      | What it is                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| `floor`                   | Floor, interior face.                                                              |
+| `wall_left`               | Left wall (+x), including its share of the curved lower roof edge if you want.     |
+| `wall_right`              | Right wall (-x).                                                                   |
+| `roof`                    | Roof, interior face.                                                               |
+| `bulkhead`                | Wall behind the cab.                                                               |
+| `rear_doors`              | Inside of the rear doors.                                                          |
 | `arch_left`, `arch_right` | Wheel arch intrusions as closed solids. Picked as "arch" so parts can sit on them. |
-| anything else | Drawn, never picked, never snapped to. Put trim, door seals and decoration here. |
+| anything else             | Drawn, never picked, never snapped to. Put trim, door seals and decoration here.   |
 
 Missing names are fine, the corresponding surface just is not drawn or editable.
 
@@ -73,8 +73,23 @@ const b64 = await __vanlife.dev.exportShellGlb('large-panel-van-lwb-high')
 
 That returns the procedural shell as a correctly named and scaled GLB (base64). Open it in Blender,
 remodel over it, export glTF binary with "+Y up", and point `shellGltf` at the result.
-`public/models/large-panel-van-lwb-high.glb` was made this way and is wired up as the van
-"(glTF shell demo)", as a worked example of the pipeline.
+
+The bundled shell, `public/models/vans/large-panel-van-lwb-high.glb`, is generated instead by
+`tools/blender/build_shell.py` straight from the van JSON (see [tools/blender/README.md](../tools/blender/README.md)).
+It is the shell of the main Sprinter entry. Copy that script for a new van, or pass it another JSON with
+`--van`.
+
+## Decoration meshes and the cutaway
+
+Meshes with other names (ribs, seals, door pressings, trims, lights) are drawn as decoration. In the orbit
+view the app looks through the near wall by culling back faces, so decoration has to follow the same rule
+to disappear with it:
+
+- Make materials single-sided (in Blender, tick Backface Culling, otherwise the exporter writes
+  `doubleSided` and the piece shows through the cutaway).
+- Build decoration on the walls as open sheets facing into the cabin, not closed solids. A closed box on
+  the wall has faces pointing out of the van that stay visible from outside.
+- Keep normals pointing toward where it is seen from. Decoration receives shadows but casts none.
 
 If the file is missing or cannot be parsed the app logs a console warning and falls back to the generated
 shell, it never shows a blank van.

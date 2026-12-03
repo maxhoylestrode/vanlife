@@ -33,17 +33,17 @@ the three.js version in use, and npm would otherwise refuse to install.
 
 ## Using it
 
-| | |
-| --- | --- |
-| **Place** | Click a part in the left panel, move over the van (it snaps to walls, floor and other parts), click to drop. `R` rotates, `Esc` cancels. Hold `Alt` to skip snapping. |
-| **Move / resize** | Select tool (`V`). Drag an item to move it. Drag the dots on its faces to resize it. Everything you do in one drag is one undo step. |
-| **Select** | Click, `Shift`-click to add, drag on empty space to box-select. `Ctrl+A` selects all. |
-| **Cameras** | `1` Orbit (cutaway view), `2` Walk (first person with collision, WASD and drag to look), `3` Top, `4` Side. |
-| **Measure** | `M`, click two points. Selected items also show live distances to walls and neighbours. |
-| **Push/pull** | `P`. Drag a rectangle on any surface, then pull it out into a box (or type a height and press Enter). |
-| **Floorplan** | `F`. In the top view click corners to draw a footprint, close it, give it a height. Drag its corner and edge handles to reshape. |
-| **Edit** | `Ctrl+C/V/D` copy, paste, duplicate. `X` mirror, `G` group, `L` lock, `H` hide, arrows nudge. `?` lists everything. |
-| **Cutouts** | Worktops and custom boxes take rectangular holes (sink, hob) in the Properties tab. Rectangles only. |
+|                   |                                                                                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Place**         | Click a part in the left panel, move over the van (it snaps to walls, floor and other parts), click to drop. `R` rotates, `Esc` cancels. Hold `Alt` to skip snapping. |
+| **Move / resize** | Select tool (`V`). Drag an item to move it. Drag the dots on its faces to resize it. Everything you do in one drag is one undo step.                                  |
+| **Select**        | Click, `Shift`-click to add, drag on empty space to box-select. `Ctrl+A` selects all.                                                                                 |
+| **Cameras**       | `1` Orbit (cutaway view), `2` Walk (first person with collision, WASD and drag to look), `3` Top, `4` Side.                                                           |
+| **Measure**       | `M`, click two points. Selected items also show live distances to walls and neighbours.                                                                               |
+| **Push/pull**     | `P`. Drag a rectangle on any surface, then pull it out into a box (or type a height and press Enter).                                                                 |
+| **Floorplan**     | `F`. In the top view click corners to draw a footprint, close it, give it a height. Drag its corner and edge handles to reshape.                                      |
+| **Edit**          | `Ctrl+C/V/D` copy, paste, duplicate. `X` mirror, `G` group, `L` lock, `H` hide, arrows nudge. `?` lists everything.                                                   |
+| **Cutouts**       | Worktops and custom boxes take rectangular holes (sink, hob) in the Properties tab. Rectangles only.                                                                  |
 
 The right panel has four tabs: **Properties** (exact size and position, materials, cutouts, distances),
 **Warnings**, **Summary** (weight against payload, cost, bill of materials, cut list with sheet layouts)
@@ -78,12 +78,15 @@ dialog's new-project list. To use a modelled shell, set `shellGltf` and follow
 
 Add a file to `src/data/parts/`. Easiest is to copy a similar one. Key fields:
 
-- `render.template`: the 3D look. One of `cabinet shelf worktop sink hob hobtop fridge bench tank battery
-  inverter fusebox tap window vent bed`. Dimensions come from the item, so one template covers many sizes.
+- `render.template`: the simple procedural look. One of `cabinet shelf worktop sink hob hobtop fridge bench
+tank battery inverter fusebox tap window vent bed`. Dimensions come from the item, so one template covers
+  many sizes. It is always the fallback.
+- `render.model` (optional): a GLB drawn instead of the template, for example `/models/parts/sink-unit.glb`.
+  See [Asset pipeline](#asset-pipeline) for the stretching rules a model needs to resize properly.
 - `dims`: `min`, `max`, `step`, `default` per axis (x width, y height, z depth). Drives the Properties limits.
 - `mount`: `floor`, `wall`, `ceiling`, `item` (sits on another part; set `parentTags`) or `any`.
 - `mass` and `cost`: formulas over `w h d` (mm), `vol` (m3) and `area` (m2). Arithmetic, `min max round ceil
-  floor abs sqrt`. No code is evaluated.
+floor abs sqrt`. No code is evaluated.
 - `cutList`: panels with formula `qty`, `length`, `width`, the material slot and the sheet (`sheetId`).
 - `clearances`, `snapPoints`, `materialSlots`, `tags`, `kind` (`cutout` for windows and vents).
 
@@ -92,6 +95,39 @@ Add a file to `src/data/parts/`. Easiest is to copy a similar one. Key fields:
 `src/data/materials.json` and `src/data/sheets.json`. Plain colours need only `baseColor`, `roughness` and
 `metalness`. For a texture add a folder to `public/textures/<id>/` with `diff.jpg`, `nor.jpg`, `arm.jpg` and
 set `textureId`. See `scripts/fetch-textures.py` and [docs/asset-credits.md](docs/asset-credits.md).
+
+## Asset pipeline
+
+All 3D models (the van shell and the 19 parts) are generated by Python scripts that drive Blender headless,
+in [`tools/blender/`](tools/blender/README.md). Nothing is hand-modelled or downloaded.
+
+```bash
+pip install bpy                        # Blender as a Python module
+python tools/blender/build_all.py      # writes public/models/**, deterministic, about 20 s
+python tools/blender/build_all.py --previews /tmp/previews   # plus PNG previews
+npx vitest run src/data/models.test.ts # checks the files against the JSON
+```
+
+Why generated GLBs, and how resizing works:
+
+- **Why not keep the procedural parts?** Built from boxes in TypeScript they stay crude: bevels, handles, a
+  lathed basin or a hob grate are tedious to write and slow to draw every frame. Blender gives real modelling
+  tools (bevels, lathes, booleans, smooth normals) and the result is a static file the browser just loads.
+- **Why scripts and not hand modelling?** The output is reviewable, reproducible and changes with the JSON.
+  Licences are simple: everything is original.
+- **Resizing.** Parts are resized in the app, so models cannot just be scaled (doors would get fat edges, a
+  sink hole would turn oval). Each GLB is built at the default size and carries a "nine-slice in 3D" recipe in
+  glTF extras: keep zones per axis that hold their size while the gaps stretch, rigid pieces (handles, hob,
+  taps) that move with an anchor and never stretch, and door modules that repeat with the same
+  `ceil(w/600)` rule as the cut list. `src/scene/partModel.ts` applies it on the CPU when the size changes,
+  then box-projects UVs in metres so textures tile at real size. Details in the
+  [generator README](tools/blender/README.md#how-parts-stay-correct-when-resized).
+- **Loading.** A model loads the first time something uses it and is cached per file. Until then, if it
+  fails, if the item has cutouts, or with "Detailed part models" off in Settings, the procedural template is
+  drawn. Generated geometry is disposed when the size changes or the item goes away. Picking, shadows, the
+  cutaway, walk collision and the path tracer work the same on both.
+- **Size.** `public/models` is about 1.5 MB (shell about 470 KB, parts 5 to 155 KB each, about 1.05 MB
+  together). A test keeps it under 8 MB.
 
 ## How it is built
 
@@ -131,9 +167,12 @@ sub-path: set `VITE_BASE=/sub/` at build time (`docker build --build-arg VITE_BA
 
 Honest list of what is not as good as it should be:
 
-- **Van data is partly estimated** (see above). Only one van ships. A second entry is the same data with a
-  generated glTF shell, to prove that route works.
-- **Parts are placeholders**, built from boxes and cylinders. Correct size and proportion, not realistic.
+- **Van data is partly estimated** (see above). Only one van ships. Its modelled shell adds invented detail
+  (rib sections, seals, door pressings) that looks typical, not measured. A second entry is the same van with
+  the simple generated shell.
+- **Part models are generic**, not any product. Proportions are ordinary campervan practice. Hardware
+  shrinks proportionally when a part is made much smaller than its default, drawers are not modelled (cabinets
+  have doors only), and the sink unit has its own tap, so adding the separate tap part gives two.
 - **Snapping is axis-aligned.** Parts can be rotated freely and still snap by their bounding box, which is
   approximate for angles that are not multiples of 90 degrees.
 - **The cut list is a simple shelf-packing estimate**, not an optimiser, and ignores grain direction. Order a

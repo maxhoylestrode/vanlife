@@ -7,27 +7,54 @@ touching code. Measure your own van before you cut anything.
 
 ## Confidence labels
 
-| Label           | Meaning                                                                        |
-| --------------- | ------------------------------------------------------------------------------ |
-| `verified`      | Two or more independent published sources agree.                               |
-| `single-source` | One published figure, or two that disagree and the more conservative was used. |
+| Label           | Meaning                                                                                |
+| --------------- | -------------------------------------------------------------------------------------- |
+| `verified`      | Two or more independent published sources agree.                                       |
+| `single-source` | One published figure, or two that disagree and the more conservative was used.         |
 | `estimated`     | Not published. Reasoned from photos, typical panel-van geometry, or the other numbers. |
 
 ## What is and is not solid
 
-| Field                                  | Value used          | Confidence    | Notes |
-| -------------------------------------- | ------------------- | ------------- | ----- |
-| Interior length (floor, rear to bulkhead) | 4,307 mm         | single-source | Published figures conflict: 4,307 mm vs a manufacturer-derived 4,410 mm. The smaller one is used so you do not plan something that will not fit. |
-| Interior height                        | 1,974 mm            | single-source | Same conflict: 1,974 mm vs 2,009 mm. Smaller used. |
-| Max interior width                     | 1,787 mm            | single-source | Wall to wall at the widest point. |
-| Width at floor                         | 1,740 mm            | **estimated** | Walls curve in near the floor. |
-| Width between wheel arches             | 1,304 mm (1,740 - 2 x 218) | verified | Widely quoted, the one number everyone agrees on. |
-| Wheel arch position, length, height    | z 1,200 / 800 / 380 | **estimated** | Position along the van in particular. Differs by wheelbase and axle. |
-| Cross-section profile (wall curve, roof curve) | 7-point polyline | **estimated** | The shape is plausible, the exact radii are not published. |
-| Ribs (structural cross-members)        | 5 at fixed z        | **estimated** | Real vans have more, and they vary. |
-| Rear door opening                      | 1,555 x 1,846 mm    | single-source | |
-| Side door opening                      | 1,260 x 1,818 mm    | single-source | Opening size only. Its position along the van is **estimated**. |
-| Payload                                | 1,085 kg            | single-source | Best-case 3.5 t figure. Your plate weight will be lower once options, fuel and people are counted. |
+| Field                                          | Value used                 | Confidence    | Notes                                                                                                                                            |
+| ---------------------------------------------- | -------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Interior length (floor, rear to bulkhead)      | 4,307 mm                   | single-source | Published figures conflict: 4,307 mm vs a manufacturer-derived 4,410 mm. The smaller one is used so you do not plan something that will not fit. |
+| Interior height                                | 1,974 mm                   | single-source | Same conflict: 1,974 mm vs 2,009 mm. Smaller used.                                                                                               |
+| Max interior width                             | 1,787 mm                   | single-source | Wall to wall at the widest point.                                                                                                                |
+| Width at floor                                 | 1,740 mm                   | **estimated** | Walls curve in near the floor.                                                                                                                   |
+| Width between wheel arches                     | 1,304 mm (1,740 - 2 x 218) | verified      | Widely quoted, the one number everyone agrees on.                                                                                                |
+| Wheel arch position, length, height            | z 1,200 / 800 / 380        | **estimated** | Position along the van in particular. Differs by wheelbase and axle.                                                                             |
+| Cross-section profile (wall curve, roof curve) | 7-point polyline           | **estimated** | The shape is plausible, the exact radii are not published.                                                                                       |
+| Ribs (structural cross-members)                | 5 at fixed z               | **estimated** | Real vans have more, and they vary.                                                                                                              |
+| Rear door opening                              | 1,555 x 1,846 mm           | single-source |                                                                                                                                                  |
+| Side door opening                              | 1,260 x 1,818 mm           | single-source | Opening size only. Its position along the van is **estimated**.                                                                                  |
+| Payload                                        | 1,085 kg                   | single-source | Best-case 3.5 t figure. Your plate weight will be lower once options, fuel and people are counted.                                               |
+
+## Figures added by the modelled shell and part models
+
+The bundled 3D models (generated by `tools/blender/`, see its README) add detail the JSON does not hold.
+**All of these are estimates**, chosen to look like a typical high-roof panel van and ordinary campervan
+furniture. None was measured or taken from a manufacturer drawing, and none is used for fit checks,
+warnings, weights, costs or the cut list. Those still use only the JSON numbers.
+
+| What                      | Value used                                                                                    | Confidence    | Notes                                                                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Smoothed cross-section    | Catmull-Rom curve through the 7 JSON points, clamped to max width and height                  | **estimated** | Passes through the JSON points, so it is rounder than the straight-segment polyline the procedural shell uses between them. |
+| Rib section               | Hat section, JSON depth and width, 8 mm flanges                                               | **estimated** |                                                                                                                             |
+| Rib lightening holes      | 3 per side per rib, 190 mm tall, centred at 420, 820, 1,220 mm up                             | **estimated** |                                                                                                                             |
+| Side door seal            | 30 mm wide frame round the JSON opening                                                       | **estimated** |                                                                                                                             |
+| Side door step plate      | 110 mm aluminium plate with 18 ribs                                                           | **estimated** |                                                                                                                             |
+| Rear door top corners     | Follow the body curve                                                                         | **estimated** |                                                                                                                             |
+| Rear door inner panels    | Two openings per door, 220 to 860 and 1,060 to 1,660 mm up                                    | **estimated** |                                                                                                                             |
+| Bulkhead window           | 880 x 380 mm, 1,260 to 1,640 mm up, 50 mm seal                                                | **estimated** | Many vans have no window or a different bulkhead.                                                                           |
+| Bulkhead stiffening bands | 70 mm bands at about 420 and 1,000 mm                                                         | **estimated** |                                                                                                                             |
+| Floor edge trims          | 18 x 30 mm aluminium angle, gaps at arches and side door                                      | **estimated** |                                                                                                                             |
+| Lashing eyes              | 90 mm in from the floor edge, at z 420, 1,050, 2,600, 3,800 mm where clear of arches and door | **estimated** | Real positions vary by model and year.                                                                                      |
+| Dome lights               | 260 x 110 mm, at z 700 mm and 900 mm from the bulkhead                                        | **estimated** |                                                                                                                             |
+
+Part models (all **estimated**, plausible build practice, not any product's datasheet): 18 mm carcass panels,
+6 mm backs, 80 mm recessed plinth, 18 mm overlay doors with 2 mm gaps, 128 mm bar handles, 38 mm worktops,
+a round sink with a 352 mm hole (176 mm radius) and a 392 mm rim, a two-burner hob plate of about 500 x 380 mm,
+a 150 mm mattress. The part JSON default sizes are unchanged.
 
 ## Where the figures came from
 
