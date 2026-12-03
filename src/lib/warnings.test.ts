@@ -91,3 +91,12 @@ describe('warnings', () => {
     expect(worldFace('y+', 33)).toBe('y+')
   })
 })
+
+describe('warning ids', () => {
+  it('never repeats an id, even when one item breaks several rules of the same kind', () => {
+    // Wide item stuck through both the arch and the wall at the same time.
+    const it = makeItem('bed-platform', { x: 0, y: 475, z: 1700 }, 0, { x: 2400, y: 950, z: 1900 })
+    const ids = computeWarnings(projectWith([it]), catalog).map((w) => w.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})

@@ -113,16 +113,16 @@ export function computeWarnings(
     message: string,
     at: Vec3,
     severity: 'warn' | 'info' = 'warn',
-  ) =>
-    out.push({
-      id: warningId(kind, itemIds),
-      kind,
-      severity,
-      itemIds,
-      message,
-      at,
-      dismissed: dismissedFor(kind, itemIds),
-    })
+  ) => {
+    const id = warningId(kind, itemIds)
+    // One entry per kind and item set: a second hit (say both arch and wall) extends the first message.
+    const existing = out.find((w) => w.id === id)
+    if (existing) {
+      if (!existing.message.includes(message)) existing.message += `; ${message.charAt(0).toLowerCase()}${message.slice(1)}`
+      return
+    }
+    out.push({ id, kind, severity, itemIds, message, at, dismissed: dismissedFor(kind, itemIds) })
+  }
 
   const boxes = items.map((it) => ({ it, box: itemAABB(it), cutout: isCutout(it, cat) }))
   const arches = archBoxes(van)
