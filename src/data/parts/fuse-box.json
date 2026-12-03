@@ -31,7 +31,8 @@
   "name": "Fuse box",
   "category": "electrical",
   "render": {
-    "template": "fusebox"
+    "template": "fusebox",
+    "model": "/models/parts/fuse-box.glb"
   },
   "dims": {
     "x": {

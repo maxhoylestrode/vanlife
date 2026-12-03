@@ -50,6 +50,7 @@
   "category": "storage",
   "render": {
     "template": "cabinet",
+    "model": "/models/parts/wall-cabinet.glb",
     "params": {
       "wall": true
     }

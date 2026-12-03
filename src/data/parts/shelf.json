@@ -37,7 +37,8 @@
   "name": "Shelf",
   "category": "storage",
   "render": {
-    "template": "shelf"
+    "template": "shelf",
+    "model": "/models/parts/shelf.glb"
   },
   "dims": {
     "x": {

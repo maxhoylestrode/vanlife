@@ -37,7 +37,8 @@
   "name": "Window",
   "category": "openings",
   "render": {
-    "template": "window"
+    "template": "window",
+    "model": "/models/parts/window.glb"
   },
   "dims": {
     "x": {

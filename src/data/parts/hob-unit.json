@@ -60,7 +60,8 @@
   "name": "Hob unit",
   "category": "kitchen",
   "render": {
-    "template": "hob"
+    "template": "hob",
+    "model": "/models/parts/hob-unit.glb"
   },
   "dims": {
     "x": {

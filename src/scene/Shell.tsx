@@ -8,11 +8,9 @@ import { useUI } from '@/store/ui'
 import type { SurfaceId, SurfaceLayer, VanModel } from '@/lib/types'
 import { getMaterial, plainMaterial } from './materials'
 import { buildShellGeometries, SHELL_NODES } from './shellGeo'
+import { resolveAssetUrl } from './partModel'
 
 export const noRaycast = () => null
-
-/** Root-relative paths in van data ("/models/x.glb") follow the deploy base path. */
-const assetUrl = (u: string) => (u.startsWith('/') ? import.meta.env.BASE_URL + u.slice(1) : u)
 
 const DEFAULT_FINISH: Record<SurfaceId, string> = {
   floor: '#6c7075',
@@ -94,7 +92,9 @@ function GltfShell({ url }: { url: string }) {
         mesh.userData.surface = 'arch'
         mesh.userData.side = name.endsWith('left') ? 'left' : 'right'
       } else {
+        // Decoration (ribs, seals, trims): drawn with its authored material, never picked.
         mesh.raycast = noRaycast
+        mesh.receiveShadow = true
       }
     })
   }, [scene, layersByNode, quality, cutaway])
@@ -169,7 +169,8 @@ function VanContext({ van }: { van: VanModel }) {
         <planeGeometry args={[40000, 40000]} />
         <meshStandardMaterial color="#e6e3dc" roughness={1} />
       </mesh>
-      <mesh position={[0, 380, L + 900]} material={body} raycast={noRaycast} castShadow>
+      {/* Starts a little ahead of the bulkhead so its shadow does not fight with the bulkhead surface. */}
+      <mesh position={[0, 380, L + 960]} material={body} raycast={noRaycast} castShadow>
         <boxGeometry args={[half * 2 + 80, 1900, 1800]} />
       </mesh>
       <mesh position={[0, 1180, L + 1800]} rotation={[0.45, 0, 0]} material={glass} raycast={noRaycast}>
@@ -203,7 +204,7 @@ export function Shell() {
       {van.shellGltf ? (
         <GltfBoundary fallback={procedural}>
           <Suspense fallback={procedural}>
-            <GltfShell url={assetUrl(van.shellGltf)} />
+            <GltfShell url={resolveAssetUrl(van.shellGltf)} />
           </Suspense>
         </GltfBoundary>
       ) : (

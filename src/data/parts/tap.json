@@ -37,7 +37,8 @@
   "name": "Tap",
   "category": "kitchen",
   "render": {
-    "template": "tap"
+    "template": "tap",
+    "model": "/models/parts/tap.glb"
   },
   "dims": {
     "x": {

@@ -53,6 +53,7 @@ export const partSchema: z.ZodType<PartDef> = z
     kind: z.enum(['item', 'cutout']),
     render: z.object({
       template: z.string(),
+      model: z.string().min(1).optional(),
       params: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).optional(),
     }),
     dims: z.object({ x: dimRange, y: dimRange, z: dimRange }),

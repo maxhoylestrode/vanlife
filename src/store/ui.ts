@@ -15,6 +15,8 @@ export interface Settings extends SnapSettings, WarningSettings {
   lighting: LightingPreset
   textureQuality: TextureQuality
   cutaway: boolean
+  /** Draw parts from their modelled GLBs (off: simple procedural shapes). */
+  detailedModels: boolean
   shadows: boolean
   ssao: boolean
   showDimensions: boolean
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lighting: 'day',
   textureQuality: '1k',
   cutaway: true,
+  detailedModels: true,
   shadows: true,
   ssao: false,
   showDimensions: true,

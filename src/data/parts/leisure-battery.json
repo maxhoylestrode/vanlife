@@ -31,7 +31,8 @@
   "name": "Leisure battery",
   "category": "electrical",
   "render": {
-    "template": "battery"
+    "template": "battery",
+    "model": "/models/parts/leisure-battery.glb"
   },
   "dims": {
     "x": {

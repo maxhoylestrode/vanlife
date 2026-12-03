@@ -42,7 +42,8 @@
   "name": "Bench seat with storage",
   "category": "seating",
   "render": {
-    "template": "bench"
+    "template": "bench",
+    "model": "/models/parts/bench-seat.glb"
   },
   "dims": {
     "x": {

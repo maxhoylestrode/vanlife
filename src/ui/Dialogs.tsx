@@ -136,6 +136,11 @@ export function SettingsDialog() {
             checked={s.cutaway}
             onChange={(v) => up({ cutaway: v })}
           />
+          <Toggle
+            label="Detailed part models (off: simple shapes, lighter on slow machines)"
+            checked={s.detailedModels}
+            onChange={(v) => up({ detailedModels: v })}
+          />
           <Toggle label="Shadows" checked={s.shadows} onChange={(v) => up({ shadows: v })} />
           <Toggle
             label="Ambient occlusion (slower, nicer contact shadows)"

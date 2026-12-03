@@ -37,7 +37,8 @@
   "name": "Worktop",
   "category": "kitchen",
   "render": {
-    "template": "worktop"
+    "template": "worktop",
+    "model": "/models/parts/worktop.glb"
   },
   "dims": {
     "x": {

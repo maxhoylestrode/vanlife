@@ -32,6 +32,7 @@
   "category": "water",
   "render": {
     "template": "tank",
+    "model": "/models/parts/water-tank-fresh.glb",
     "params": {
       "color": "#3b8fc4"
     }

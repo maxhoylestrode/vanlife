@@ -23,7 +23,14 @@ import {
 
 /** Escape hatch for UI code (screenshot, render dialog) that needs the live three.js objects. */
 export const viewportApi: {
-  three: { gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera; root: THREE.Group } | null
+  three: {
+    gl: THREE.WebGLRenderer
+    scene: THREE.Scene
+    camera: THREE.Camera
+    root: THREE.Group
+    /** The active camera controls (OrbitControls in orbit and flat views), if any. */
+    controls: THREE.EventDispatcher | null
+  } | null
   screenshot: () => Promise<Blob | null>
 } = {
   three: null,
@@ -36,13 +43,13 @@ export const viewportApi: {
 }
 
 function Bridge({ rootRef }: { rootRef: React.RefObject<THREE.Group | null> }) {
-  const { gl, scene, camera } = useThree()
+  const { gl, scene, camera, controls } = useThree()
   useEffect(() => {
-    if (rootRef.current) viewportApi.three = { gl, scene, camera, root: rootRef.current }
+    if (rootRef.current) viewportApi.three = { gl, scene, camera, root: rootRef.current, controls }
     return () => {
       viewportApi.three = null
     }
-  }, [gl, scene, camera, rootRef])
+  }, [gl, scene, camera, controls, rootRef])
   return null
 }
 

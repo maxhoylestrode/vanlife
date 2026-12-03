@@ -43,6 +43,7 @@
   "category": "sleeping",
   "render": {
     "template": "bed",
+    "model": "/models/parts/bed-platform.glb",
     "params": {
       "mattress": 150
     }

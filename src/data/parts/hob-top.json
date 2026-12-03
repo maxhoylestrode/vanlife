@@ -37,7 +37,8 @@
   "name": "Hob (worktop)",
   "category": "kitchen",
   "render": {
-    "template": "hobtop"
+    "template": "hobtop",
+    "model": "/models/parts/hob-top.glb"
   },
   "dims": {
     "x": {

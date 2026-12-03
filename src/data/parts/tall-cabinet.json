@@ -50,6 +50,7 @@
   "category": "storage",
   "render": {
     "template": "cabinet",
+    "model": "/models/parts/tall-cabinet.glb",
     "params": {
       "tall": true
     }

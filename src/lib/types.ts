@@ -95,7 +95,11 @@ export interface PartDef {
   description: string
   tags: string[]
   kind: 'item' | 'cutout'
-  render: { template: string; params?: Record<string, number | string | boolean> }
+  /**
+   * template: the procedural look. model: optional GLB (root-relative URL) drawn instead, made by
+   * tools/blender/build_parts.py; the template stays the fallback.
+   */
+  render: { template: string; model?: string; params?: Record<string, number | string | boolean> }
   /** x = width, y = height, z = depth, in the part's own (unrotated) frame. */
   dims: { x: DimRange; y: DimRange; z: DimRange }
   materialSlots: { slot: string; label: string; default: string }[]

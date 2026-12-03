@@ -32,6 +32,7 @@
   "category": "water",
   "render": {
     "template": "tank",
+    "model": "/models/parts/water-tank-grey.glb",
     "params": {
       "color": "#6b7280"
     }

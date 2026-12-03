@@ -31,7 +31,8 @@
   "name": "Roof vent",
   "category": "openings",
   "render": {
-    "template": "vent"
+    "template": "vent",
+    "model": "/models/parts/roof-vent.glb"
   },
   "dims": {
     "x": {

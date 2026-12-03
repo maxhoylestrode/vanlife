@@ -5,6 +5,7 @@ import { useUI } from '@/store/ui'
 import type { PlacedItem } from '@/lib/types'
 import { boxGeo, extrusionGeo, slabWithCutouts } from './geo'
 import { getMaterial, plainMaterial } from './materials'
+import { WithPartModel } from './PartModel'
 
 type V3 = [number, number, number]
 
@@ -271,4 +272,9 @@ function Extrusion({ item }: { item: PlacedItem }) {
   return <mesh geometry={geo} material={m} castShadow receiveShadow />
 }
 
-export const ItemBody = memo(Template, (a, b) => a.item === b.item)
+/** The part's modelled GLB when it has one (procedural template while loading or if it fails). */
+function Body({ item }: { item: PlacedItem }) {
+  return <WithPartModel item={item} fallback={<Template item={item} />} />
+}
+
+export const ItemBody = memo(Body, (a, b) => a.item === b.item)

@@ -49,7 +49,8 @@
   "name": "Fridge slot",
   "category": "kitchen",
   "render": {
-    "template": "fridge"
+    "template": "fridge",
+    "model": "/models/parts/fridge-slot.glb"
   },
   "dims": {
     "x": {

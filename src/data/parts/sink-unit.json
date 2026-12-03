@@ -54,7 +54,8 @@
   "name": "Sink unit",
   "category": "kitchen",
   "render": {
-    "template": "sink"
+    "template": "sink",
+    "model": "/models/parts/sink-unit.glb"
   },
   "dims": {
     "x": {

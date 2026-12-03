@@ -31,7 +31,8 @@
   "name": "Inverter",
   "category": "electrical",
   "render": {
-    "template": "inverter"
+    "template": "inverter",
+    "model": "/models/parts/inverter.glb"
   },
   "dims": {
     "x": {
