@@ -46,8 +46,9 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   commitTx: () => {
     const { tx, history } = get()
     if (!tx) return
-    if (history.present === tx) {
-      set({ tx: null })
+    // A drag that ends where it began (or was snapped back) must not leave an empty undo step.
+    if (history.present === tx || JSON.stringify(history.present) === JSON.stringify(tx)) {
+      set({ tx: null, history: { ...history, present: tx } })
       return
     }
     const present = stamp(history.present)

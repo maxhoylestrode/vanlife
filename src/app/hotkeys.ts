@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useProjectStore } from '@/store/project'
 import { useUI } from '@/store/ui'
-import { resetInteraction } from '@/tools/state'
+import { resetInteraction, useInteraction } from '@/tools/state'
 import {
   copySelection,
   deleteSelection,
@@ -68,6 +68,9 @@ export function useHotkeys() {
         return
       }
 
+      // While pulling a box, digits are a typed height, not camera shortcuts.
+      if (useInteraction.getState().pushpull?.phase === 'extrude') return
+
       // Camera modes work everywhere.
       const cams = { '1': 'orbit', '2': 'walk', '3': 'top', '4': 'side' } as const
       if (key in cams) {
@@ -100,6 +103,7 @@ export function useHotkeys() {
         case 'delete':
         case 'backspace':
           if (ui.tool === 'select') deleteSelection()
+          else if (ui.tool === 'ruler') ui.set({ rulers: [] })
           break
         case 'r':
           if (ui.tool === 'place') ui.rotatePlacing(e.shiftKey ? -90 : 90)

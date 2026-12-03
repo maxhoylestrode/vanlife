@@ -59,7 +59,13 @@ export function ResizeHandles() {
   const c = { x: (b.min.x + b.max.x) / 2, y: (b.min.y + b.max.y) / 2, z: (b.min.z + b.max.z) / 2 }
   return (
     <group userData={{ ignoreSelf: true }}>
-      {FACES.map((f) => {
+      {FACES.filter((f) => {
+        // In a flat view the handle for the face that points at the camera would sit on top of the item
+        // and block grabbing it, so only offer faces that are edge-on.
+        if (mode === 'top') return f[0] !== 'y'
+        if (mode === 'side') return f[0] !== 'x'
+        return true
+      }).map((f) => {
         const axis = f[0] as 'x' | 'y' | 'z'
         const at = { ...c, [axis]: f[1] === '+' ? b.max[axis] : b.min[axis] } as Vec3
         const hot = hover?.itemId === item.id && hover.face === f
@@ -81,18 +87,19 @@ function PolygonHandles({ item }: { item: PlacedItem }) {
   const accent = useUI((s) => s.settings.brandAccent)
   const poly = worldPolygon(item)
   const y = item.position.y + item.size.y / 2 + 4
-  const faces = (
-    <>
-      {(['y+'] as Face[]).map((f) => (
-        <ScreenSized key={f} at={{ x: item.position.x, y, z: item.position.z }} px={6}>
-          <mesh userData={{ handle: { face: f, itemId: item.id } }} renderOrder={999}>
-            <sphereGeometry args={[1, 16, 12]} />
-            <meshBasicMaterial color={accent} depthTest={false} transparent />
-          </mesh>
-        </ScreenSized>
-      ))}
-    </>
-  )
+  const faces =
+    mode === 'top' ? null : (
+      <>
+        {(['y+'] as Face[]).map((f) => (
+          <ScreenSized key={f} at={{ x: item.position.x, y, z: item.position.z }} px={6}>
+            <mesh userData={{ handle: { face: f, itemId: item.id } }} renderOrder={999}>
+              <sphereGeometry args={[1, 16, 12]} />
+              <meshBasicMaterial color={accent} depthTest={false} transparent />
+            </mesh>
+          </ScreenSized>
+        ))}
+      </>
+    )
   if (mode !== 'top') return faces
   return (
     <group>
@@ -225,6 +232,7 @@ export function SelectionMeasure() {
             depthTest={false}
           />
           <Html
+            style={{ pointerEvents: 'none' }}
             position={[(l.from.x + l.to.x) / 2, (l.from.y + l.to.y) / 2, (l.from.z + l.to.z) / 2]}
             center
             zIndexRange={[20, 0]}
@@ -233,7 +241,7 @@ export function SelectionMeasure() {
           </Html>
         </group>
       ))}
-      <Html position={[b.max.x, b.max.y, b.min.z]} zIndexRange={[20, 0]}>
+      <Html style={{ pointerEvents: 'none' }} position={[b.max.x, b.max.y, b.min.z]} zIndexRange={[20, 0]}>
         <div className={`${label} translate-x-2 -translate-y-2 bg-sky-700/90`}>
           {Math.round(item.size.x)} x {Math.round(item.size.y)} x {Math.round(item.size.z)} mm
         </div>
@@ -263,7 +271,7 @@ export function PlanLabels() {
               ? [(b.min.x + b.max.x) / 2, b.max.y + 2, (b.min.z + b.max.z) / 2]
               : [(b.min.x + b.max.x) / 2 + 900, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2]
           return (
-            <Html key={i.id} position={pos} center zIndexRange={[10, 0]}>
+            <Html style={{ pointerEvents: 'none' }} key={i.id} position={pos} center zIndexRange={[10, 0]}>
               <div className="pointer-events-none select-none whitespace-nowrap rounded bg-white/80 px-1 text-[10px] font-medium text-slate-700 shadow-sm">
                 {text}
               </div>
@@ -284,22 +292,36 @@ export function WarningMarkers() {
   )
   if (!settings.showWarningMarkers) return null
   const live = warnings.filter((w) => !w.dismissed && w.severity === 'warn').slice(0, 30)
+  // Marker sits on the top corner of the first item involved, so the middle of an item stays clickable.
+  const anchor = (w: (typeof live)[number], n: number): Vec3 => {
+    const it = project.items.find((i) => i.id === w.itemIds[0])
+    if (!it) return { x: w.at.x, y: w.at.y + 40, z: w.at.z }
+    const b = itemAABB(it)
+    return { x: b.max.x - 70 - n * 90, y: b.max.y + 40, z: b.max.z - 70 }
+  }
+  const perItem = new Map<string, number>()
   return (
     <group userData={{ ignorePick: true }}>
-      {live.map((w) => (
-        <Html key={w.id} position={[w.at.x, w.at.y + 40, w.at.z]} center zIndexRange={[15, 0]}>
-          <button
-            title={w.message}
-            onClick={() => {
-              useUI.getState().select(w.itemIds)
-              useUI.getState().setRightTab('warnings')
-            }}
-            className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white shadow ring-2 ring-white hover:scale-110"
-          >
-            !
-          </button>
-        </Html>
-      ))}
+      {live.map((w) => {
+        const key = w.itemIds[0] ?? w.id
+        const n = perItem.get(key) ?? 0
+        perItem.set(key, n + 1)
+        const p = anchor(w, n)
+        return (
+          <Html key={w.id} position={[p.x, p.y, p.z]} center zIndexRange={[15, 0]}>
+            <button
+              title={w.message}
+              onClick={() => {
+                useUI.getState().select(w.itemIds)
+                useUI.getState().setRightTab('warnings')
+              }}
+              className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white shadow ring-2 ring-white hover:scale-110"
+            >
+              !
+            </button>
+          </Html>
+        )
+      })}
     </group>
   )
 }
@@ -335,7 +357,7 @@ export function RulerLayer() {
                 </mesh>
               </ScreenSized>
             ))}
-            <Html position={mid} center zIndexRange={[25, 0]}>
+            <Html style={{ pointerEvents: 'none' }} position={mid} center zIndexRange={[25, 0]}>
               <div className="pointer-events-none select-none whitespace-nowrap rounded bg-yellow-400 px-1.5 py-0.5 text-[11px] font-bold text-slate-900 shadow">
                 {Math.round(len)} mm
                 <span className="ml-1 font-normal opacity-70">
@@ -369,7 +391,12 @@ export function PushPullPreview() {
         <boxGeometry args={[size.x, size.y, size.z]} />
         <meshBasicMaterial color={ok ? accent : '#ef4444'} transparent opacity={0.4} depthWrite={false} />
       </mesh>
-      <Html position={[centre.x, centre.y, centre.z]} center zIndexRange={[25, 0]}>
+      <Html
+        style={{ pointerEvents: 'none' }}
+        position={[centre.x, centre.y, centre.z]}
+        center
+        zIndexRange={[25, 0]}
+      >
         <div className={label}>
           {Math.round(size.x)} x {Math.round(size.y)} x {Math.round(size.z)} mm
           {pp.phase === 'rect' ? ' (release, then pull)' : ' (click to place)'}
@@ -402,6 +429,7 @@ export function DrawPreview() {
       ))}
       {draw.cursor && draw.points.length > 0 && (
         <Html
+          style={{ pointerEvents: 'none' }}
           position={[
             (draw.cursor[0] + (draw.points[draw.points.length - 1] as [number, number])[0]) / 2,
             6,

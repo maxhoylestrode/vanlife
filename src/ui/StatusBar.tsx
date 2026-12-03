@@ -21,14 +21,16 @@ function hintFor(
       return `Placing ${placing ? (catalog.parts[placing]?.name ?? '') : ''}: click to drop, R rotates, hold Alt to skip snapping, Esc to cancel.`
     case 'pushpull':
       return ppPhase === 'extrude'
-        ? 'Move the mouse to pull the box out, click to finish.'
+        ? 'Move the mouse to pull the box out and click, or type a height in mm and press Enter.'
         : 'Click and drag a rectangle on a wall, the floor or a panel, then pull it out.'
     case 'draw':
       return drawing
         ? 'Click to add corners, double-click or Enter to close, Backspace removes the last point.'
         : 'Top view works best: click the floor to start a footprint.'
     case 'ruler':
-      return rulerStart ? 'Click the second point.' : 'Click two points to measure. Esc to leave.'
+      return rulerStart
+        ? 'Click the second point.'
+        : 'Click two points to measure. Delete clears all rulers, Esc leaves.'
     default:
       return 'Click to select, drag to move, drag the handles to resize. Shift adds to the selection, drag empty space to box select.'
   }

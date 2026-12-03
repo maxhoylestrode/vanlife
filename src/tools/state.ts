@@ -21,6 +21,10 @@ export interface PushPullState {
   b: Vec3
   height: number
   parentId?: string
+  /** Pointer y (client px) where the rectangle was released; used when the view looks straight along the pull axis. */
+  originPx?: number
+  /** Digits typed while pulling, e.g. "450". Overrides the mouse. */
+  typed?: string
 }
 
 interface InteractionState {

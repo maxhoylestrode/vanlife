@@ -8,3 +8,16 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     <App />
   </StrictMode>,
 )
+
+// Test hook: lets Playwright read app state. Dev builds only, stripped from production.
+if (import.meta.env.DEV) {
+  void Promise.all([import('@/store/ui'), import('@/store/project'), import('@/tools/state')]).then(
+    ([ui, project, inter]) => {
+      ;(window as unknown as Record<string, unknown>).__vanlife = {
+        ui: ui.useUI,
+        project: project.useProjectStore,
+        interaction: inter.useInteraction,
+      }
+    },
+  )
+}

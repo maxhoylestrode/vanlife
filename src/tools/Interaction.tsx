@@ -285,15 +285,13 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       const t = closestOnAxis(rayInMm(raycaster, root()), g.start.position, axis)
       const ctx = makeCtx(withDescendants(getProject(), [g.start.id]))
       const res = resizeFace(g.start, g.face, t - g.grab, ctx)
-      useProjectStore
-        .getState()
-        .preview((p) =>
-          patchItem(p, g.start.id, {
-            position: res.position,
-            size: res.size,
-            polygon: res.polygon ?? g.start.polygon,
-          }),
-        )
+      useProjectStore.getState().preview((p) =>
+        patchItem(p, g.start.id, {
+          position: res.position,
+          size: res.size,
+          polygon: res.polygon ?? g.start.polygon,
+        }),
+      )
       it().set({
         guides: res.snapped
           ? [
@@ -434,14 +432,34 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       it().set({ pushpull: { ...pp, b: { ...point, [axis]: pp.plane } as Vec3 }, guides })
     }
 
-    const dragExtrude = () => {
+    const dragExtrude = (e?: PointerEvent) => {
       const pp = it().pushpull
       if (!pp || pp.phase !== 'extrude') return
       const axis = faceAxis(pp.face)
       const sign = faceSign(pp.face)
       const centre = { x: (pp.a.x + pp.b.x) / 2, y: (pp.a.y + pp.b.y) / 2, z: (pp.a.z + pp.b.z) / 2 }
-      const t = closestOnAxis(rayInMm(raycaster, root()), centre, axis)
-      let h = sign * (t - pp.plane)
+      const ray = rayInMm(raycaster, root())
+      let h: number
+      if (pp.typed) {
+        h = Number(pp.typed) || 0
+      } else if (Math.abs(ray.dir[axis]) > 0.92 && pp.originPx !== undefined && e) {
+        // Looking straight along the pull direction (e.g. the top view pulling up off the floor), so the
+        // ray cannot measure it. Fall back to vertical mouse travel, one screen pixel at a time.
+        const cam = camera as THREE.OrthographicCamera & THREE.PerspectiveCamera
+        const h3 = sizeRef.current.height
+        const mmPerPx = cam.isOrthographicCamera
+          ? ((cam.top - cam.bottom) / cam.zoom / h3) * 1000
+          : ((2 *
+              Math.tan((cam.fov * Math.PI) / 360) *
+              cam.position.distanceTo(
+                new THREE.Vector3(centre.x, centre.y, centre.z).multiplyScalar(0.001),
+              )) /
+              h3) *
+            1000
+        h = (pp.originPx - e.clientY) * mmPerPx * (sign > 0 ? 1 : -1)
+      } else {
+        h = sign * (closestOnAxis(ray, centre, axis) - pp.plane)
+      }
       const ctx = makeCtx()
       const far = pp.plane + sign * h
       const box = { min: { ...pp.a }, max: { ...pp.b } }
@@ -453,7 +471,9 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       const res = ctx.settings.snapToObjects
         ? bestSnap(far, 0, axisTargets(axis, box, ctx), ctx.settings.thresholdMm)
         : null
-      if (res) h = sign * (far + res.delta - pp.plane)
+      if (pp.typed) {
+        /* typed values are exact: no snapping */
+      } else if (res) h = sign * (far + res.delta - pp.plane)
       else if (ctx.settings.gridMm > 0) h = Math.round(h / ctx.settings.gridMm) * ctx.settings.gridMm
       h = Math.min(4000, Math.max(0, h))
       it().set({
@@ -580,7 +600,7 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       const tool = ui().tool
       if (tool === 'place') return updateGhost(e)
       if (tool === 'pushpull') {
-        if (it().pushpull?.phase === 'extrude') return dragExtrude()
+        if (it().pushpull?.phase === 'extrude') return dragExtrude(e)
         return
       }
       if (tool === 'draw') {
@@ -656,7 +676,10 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
             .filter((a) => a !== axis)
             .map((a) => Math.abs(pp.b[a] - pp.a[a]))
           if (w.every((v) => v >= 20))
-            it().set({ pushpull: { ...pp, phase: 'extrude', height: 0 }, guides: [] })
+            it().set({
+              pushpull: { ...pp, phase: 'extrude', height: 0, originPx: e.clientY, typed: undefined },
+              guides: [],
+            })
           else it().set({ pushpull: null, guides: [] })
         }
         return
@@ -742,6 +765,25 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       if (e.key === 'Enter' && d && d.points.length >= 3) {
         useUI.getState().set({ drawHeightPrompt: { points: d.points } })
         useInteraction.getState().set({ draw: null, guides: [] })
+      }
+      const pp = useInteraction.getState().pushpull
+      if (pp?.phase === 'extrude' && useUI.getState().tool === 'pushpull') {
+        if (/^[0-9]$/.test(e.key) || e.key === 'Backspace') {
+          e.preventDefault()
+          const cur = pp.typed ?? ''
+          const typed = e.key === 'Backspace' ? cur.slice(0, -1) : (cur + e.key).slice(0, 5)
+          useInteraction
+            .getState()
+            .set({
+              pushpull: { ...pp, typed: typed || undefined, height: typed ? Number(typed) : pp.height },
+            })
+          return
+        }
+        if (e.key === 'Enter' && pp.height >= 20) {
+          createBox(pp.face, pp.plane, pp.a, pp.b, pp.height, pp.parentId)
+          useInteraction.getState().set({ pushpull: null, guides: [] })
+          return
+        }
       }
       if (e.key === 'Backspace' && d && useUI.getState().tool === 'draw') {
         useInteraction.getState().set({ draw: { ...d, points: d.points.slice(0, -1) } })
