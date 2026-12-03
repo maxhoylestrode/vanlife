@@ -10,7 +10,7 @@ import { layerMaterialDefault, removeSurfaceLayer, setSurfaceLayer, uid } from '
 import { dismissWarning } from '@/tools/actions'
 import type { SurfaceId, SurfaceLayer } from '@/lib/types'
 import { Btn, NumField, Section, cx, fmtKg } from './kit'
-import { MaterialSelect } from './Properties'
+import { MaterialSelect } from './MaterialPicker'
 import { exportBomCsv, exportCutListCsv } from '@/app/exports'
 
 export function useWarnings() {

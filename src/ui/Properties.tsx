@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { catalog } from '@/data/catalog'
 import { useProject, useProjectStore } from '@/store/project'
 import { useUI } from '@/store/ui'
@@ -7,7 +6,7 @@ import { itemCost, itemMassKg } from '@/lib/mass-cost'
 import { mapItems, patchItem } from '@/lib/ops'
 import { itemAABB } from '@/lib/geometry'
 import { gapsToShell, neighbourGaps } from '@/snapping/measure'
-import type { Cutout, Face, MaterialGroup, PlacedItem } from '@/lib/types'
+import type { Cutout, Face, PlacedItem } from '@/lib/types'
 import { formatGBP } from '@/lib/bom'
 import {
   deleteSelection,
@@ -22,65 +21,10 @@ import {
   ungroupSelection,
 } from '@/tools/actions'
 import { Btn, NumField, Section, fmtKg, fmtMm } from './kit'
+import { MaterialSelect, MaterialSwatch } from './MaterialPicker'
 
 const apply = (fn: Parameters<ReturnType<typeof useProjectStore.getState>['apply']>[0]) =>
   useProjectStore.getState().apply(fn)
-
-const GROUP_LABEL: Record<MaterialGroup, string> = {
-  wood: 'Wood',
-  paint: 'Paint',
-  metal: 'Metal',
-  floor: 'Flooring',
-  fabric: 'Fabric',
-  insulation: 'Insulation',
-  tile: 'Tile',
-  rubber: 'Rubber',
-}
-
-export function MaterialSelect({
-  value,
-  onChange,
-  label,
-}: {
-  value: string
-  onChange: (id: string) => void
-  label: string
-}) {
-  const groups = useMemo(() => {
-    const m = new Map<MaterialGroup, (typeof catalog.materials)[string][]>()
-    for (const mat of Object.values(catalog.materials)) m.set(mat.group, [...(m.get(mat.group) ?? []), mat])
-    return [...m]
-  }, [])
-  return (
-    <select
-      aria-label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      onKeyDown={(e) => e.stopPropagation()}
-      className="w-full rounded border border-line bg-white px-1.5 py-1 text-[12px]"
-    >
-      {groups.map(([g, list]) => (
-        <optgroup key={g} label={GROUP_LABEL[g]}>
-          {list.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
-  )
-}
-
-function Swatch({ id, tint }: { id: string; tint?: string }) {
-  const m = catalog.materials[id]
-  return (
-    <span
-      className="inline-block h-4 w-4 shrink-0 rounded border border-black/10"
-      style={{ background: tint ?? m?.baseColor ?? '#ccc' }}
-    />
-  )
-}
 
 const FACES: Face[] = ['y+', 'z+', 'x+']
 
@@ -266,7 +210,7 @@ function SingleItem({ id }: { id: string }) {
           return (
             <div key={s.slot} className="mb-2.5">
               <div className="mb-1 flex items-center gap-1.5 text-[12px] font-medium">
-                <Swatch id={ref.id} tint={ref.tint} />
+                <MaterialSwatch id={ref.id} tint={ref.tint} size={16} />
                 {s.label}
               </div>
               <MaterialSelect
