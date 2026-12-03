@@ -4,6 +4,7 @@ import { catalog } from '@/data/catalog'
 import { useUI } from '@/store/ui'
 import type { PlacedItem } from '@/lib/types'
 import { boxGeo, extrusionGeo, slabWithCutouts } from './geo'
+import { drawerFronts } from './drawers'
 import { getMaterial, plainMaterial } from './materials'
 import { WithPartModel } from './PartModel'
 
@@ -73,6 +74,25 @@ function Cabinet({ item, w, h, d, topSlab = 0 }: Dims & { item: PlacedItem; topS
   )
 }
 
+function Drawers({ item, w, h, d }: Dims & { item: PlacedItem }) {
+  const body = useSlot(item, 'body')
+  const front = useSlot(item, 'front')
+  return (
+    <group>
+      <B s={[w, h, d - 18]} p={[0, 0, -9]} m={body} />
+      {drawerFronts(h).map(([yb, yt], i) => {
+        const y = (yb + yt) / 2
+        return (
+          <group key={i}>
+            <B s={[w - 4, yt - yb, 18]} p={[0, y, d / 2 - 9]} m={front} />
+            <B s={[Math.min(190, w * 0.5), 12, 14]} p={[0, y, d / 2 + 7]} m={steel()} cast={false} />
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
 function Slab({ item, w, h, d, slot, y = 0 }: Dims & { item: PlacedItem; slot: string; y?: number }) {
   const m = useSlot(item, slot)
   const cut = item.cutouts?.length ? item.cutouts : undefined
@@ -131,6 +151,8 @@ function Template({ item }: { item: PlacedItem }) {
   switch (part?.render.template) {
     case 'cabinet':
       return <Cabinet item={item} w={w} h={h} d={d} />
+    case 'drawers':
+      return <Drawers item={item} w={w} h={h} d={d} />
     case 'shelf':
       return (
         <group>

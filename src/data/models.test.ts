@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { catalog } from './catalog'
+import { axisMap } from '@/scene/partModel'
+import { drawerFronts } from '@/scene/drawers'
 
 // Checks the Blender-made GLBs in public/models against the JSON data, without a GL context: only the
 // glTF JSON chunk is read. Regenerate with `python tools/blender/build_all.py` if these fail.
@@ -113,6 +115,47 @@ describe('part models', () => {
     }
     walk(join(PUBLIC, 'models'))
     expect(total).toBeLessThan(8 * 1024 * 1024)
+  })
+})
+
+describe('drawer unit model', () => {
+  const part = catalog.parts['drawer-unit']!
+  const g = readGltf(join(PUBLIC, (part.render.model as string).replace(/^\//, '')))
+  const keepY = (JSON.parse(g.scenes[0]?.extras?.vl_keep as string) as Record<string, [number, number][]>).y
+  const H = part.dims.y.default
+  const fronts = g.nodes
+    .filter((n) => /^drawer_front_\d$/.test(n.name ?? ''))
+    .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
+    .map((n) => nodeBounds(g, n))
+  it('has three separate fronts', () => {
+    expect(fronts).toHaveLength(3)
+  })
+  for (const h of [part.dims.y.min, H, 1000, part.dims.y.max]) {
+    it(`fronts stay equal with 3 mm gaps at ${h} mm high and match the procedural template`, () => {
+      const map = axisMap(H, h, keepY)
+      const ys = fronts.map((b) => [map(b.lo[1] as number), map(b.hi[1] as number)] as const)
+      const heights = ys.map(([a, b]) => b - a)
+      for (const fh of heights) expect(fh).toBeCloseTo(heights[0] as number, 3)
+      for (let i = 1; i < ys.length; i++) expect((ys[i]![0] - ys[i - 1]![1]) as number).toBeCloseTo(3, 3)
+      const tpl = drawerFronts(h)
+      ys.forEach(([a, b], i) => {
+        expect(a).toBeCloseTo(tpl[i]![0], 3)
+        expect(b).toBeCloseTo(tpl[i]![1], 3)
+      })
+    })
+  }
+  it('anchors one handle at the middle of each front', () => {
+    const anchors = g.nodes
+      .filter((n) => n.extras?.vl_rigid)
+      .map((n) => (n.extras?.vl_anchor as string).split(',').map(Number)[1] as number)
+      .sort((a, b) => a - b)
+    const mids = drawerFronts(H).map(([a, b]) => (a + b) / 2)
+    expect(anchors).toHaveLength(3)
+    anchors.forEach((y, i) => expect(y).toBeCloseTo(mids[i] as number, 1))
+    // The anchors sit in the stretchy band of each front, so they stay centred when the height changes.
+    const map = axisMap(H, 1000, keepY)
+    const tpl = drawerFronts(1000)
+    anchors.forEach((y, i) => expect(map(y)).toBeCloseTo((tpl[i]![0] + tpl[i]![1]) / 2, 3))
   })
 })
 

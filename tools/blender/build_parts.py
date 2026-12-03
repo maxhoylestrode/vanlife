@@ -213,6 +213,48 @@ def base_cabinet(c: Ctx):
     finish_cabinet_keep(c, 80, 190)
 
 
+DRAWERS = 3
+DRAWER_GAP = 3.0  # shadow gap between fronts, mm
+DRAWER_FREE_MARGIN = 20.0  # band at each edge of a front that keeps its size when the unit is resized
+
+
+def drawer_fronts(H, plinth=80):
+    """(bottom, top) of each drawer front, lowest first, at height H: equal fronts between the plinth and
+    a 2 mm top reveal. The procedural template in src/scene/parts.tsx uses the same split."""
+    y0 = -H / 2 + plinth + 2
+    y1 = H / 2 - 2
+    fh = (y1 - y0 - (DRAWERS - 1) * DRAWER_GAP) / DRAWERS
+    return [(y0 + i * (fh + DRAWER_GAP), y0 + i * (fh + DRAWER_GAP) + fh) for i in range(DRAWERS)]
+
+
+def drawer_unit(c: Ctx):
+    """Base unit with three equal drawers. Each front is its own mesh so the app (and the tests) can see
+    them; the vertical keep zones cover everything except an equal band inside each front, so resizing
+    the height grows or shrinks the three fronts by the same amount and the gaps stay 3 mm."""
+    W, H, D = c.W, c.H, c.D
+    plinth = 80
+    carcass(c, W, H, D, plinth=plinth)
+    fronts = drawer_fronts(H, plinth)
+    zf = D / 2 - 18
+    # Dark band behind the fronts so the shadow gaps read as gaps, not as the carcass edge.
+    shadow = c.auth("black", "drawer_shadow", smooth=0)
+    c.m.add(shadow, box(W - 36, fronts[-1][1] - fronts[0][0], 2), (0, (fronts[0][0] + fronts[-1][1]) / 2, zf - 1))
+    t = 18
+    for i, (yb, yt) in enumerate(fronts):
+        g = c.m.group(f"drawer_front_{i + 1}", slot_mat("front", c.slots.get("front", "mdf-sage")), 35.0, vl_slot="front")
+        c.m.add(g, box(W - 4, yt - yb, t, 2.5, 2), (0, (yb + yt) / 2, D / 2 - t / 2))
+        # Drawer box sides peeking out of the carcass are not modelled; the front and handle are what shows.
+        yc = (yb + yt) / 2
+        hg = c.rigid("steel", (0, yc, D / 2))
+        bar_handle(c, hg, 0, yc, D / 2, 160, vertical=False)
+    c.edges(x=60, z=(25, 60))
+    m = DRAWER_FREE_MARGIN
+    c.keep["y"].append([-H / 2, fronts[0][0] + m])
+    for (_, yt), (yb, _) in zip(fronts, fronts[1:]):
+        c.keep["y"].append([yt - m, yb + m])
+    c.keep["y"].append([fronts[-1][1] - m, H / 2])
+
+
 def tall_cabinet(c: Ctx):
     W, H, D = c.W, c.H, c.D
     carcass(c, W, H, D, plinth=80)
@@ -681,6 +723,7 @@ def tank(colour, grey: bool):
 
 BUILDERS = {
     "base-cabinet": base_cabinet,
+    "drawer-unit": drawer_unit,
     "bed-platform": bed,
     "bench-seat": bench,
     "fridge-slot": fridge,

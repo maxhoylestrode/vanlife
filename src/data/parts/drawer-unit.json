@@ -1,0 +1,144 @@
+{
+  "kind": "item",
+  "tags": ["base-unit", "cabinet", "drawers"],
+  "snapPoints": [
+    {
+      "name": "top",
+      "at": [0, 0.5, 0]
+    },
+    {
+      "name": "front",
+      "at": [0, 0, 0.5]
+    },
+    {
+      "name": "back",
+      "at": [0, 0, -0.5]
+    },
+    {
+      "name": "left",
+      "at": [-0.5, 0, 0]
+    },
+    {
+      "name": "right",
+      "at": [0.5, 0, 0]
+    }
+  ],
+  "clearances": [
+    {
+      "name": "Drawer pull-out",
+      "face": "z+",
+      "depth": 450,
+      "kind": "access"
+    }
+  ],
+  "description": "Floor-standing base unit with three equal drawers on full-extension runners. Sits against the wall and faces into the van; leave room in front to pull the drawers out.",
+  "materialSlots": [
+    {
+      "slot": "body",
+      "label": "Carcass",
+      "default": "plywood"
+    },
+    {
+      "slot": "front",
+      "label": "Drawer fronts",
+      "default": "mdf-sage"
+    }
+  ],
+  "mount": "floor",
+  "id": "drawer-unit",
+  "name": "Drawer unit",
+  "category": "storage",
+  "render": {
+    "template": "drawers",
+    "model": "/models/parts/drawer-unit.glb"
+  },
+  "dims": {
+    "x": {
+      "min": 300,
+      "max": 1000,
+      "step": 10,
+      "default": 600
+    },
+    "y": {
+      "min": 500,
+      "max": 1000,
+      "step": 10,
+      "default": 780
+    },
+    "z": {
+      "min": 300,
+      "max": 700,
+      "step": 10,
+      "default": 500
+    }
+  },
+  "orientToWall": true,
+  "mass": "(2*h*d + 2*(w-36)*d + (w-4)*(h-90))/1e6*18*0.6 + (6*(d-60) + 6*(w-86))*max((h-90)/3-50, 60)/1e6*12*0.6 + (w*h + 3*(w-62)*(d-60))/1e6*6*0.6 + 4.5",
+  "cost": "(2*h*d + 2*(w-36)*d + (w-4)*(h-90))/1e6*14 + (6*(d-60) + 6*(w-86))*max((h-90)/3-50, 60)/1e6*10 + (w*h + 3*(w-62)*(d-60))/1e6*6*6.3 + 66",
+  "cutList": [
+    {
+      "name": "Side panels",
+      "qty": "2",
+      "length": "h",
+      "width": "d",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Top and bottom",
+      "qty": "2",
+      "length": "w-36",
+      "width": "d",
+      "thicknessMm": 18,
+      "materialSlot": "body",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Back panel",
+      "qty": "1",
+      "length": "h",
+      "width": "w",
+      "thicknessMm": 6,
+      "materialSlot": "body",
+      "sheetId": "ply-6"
+    },
+    {
+      "name": "Drawer front",
+      "qty": "3",
+      "length": "w-4",
+      "width": "(h-90)/3",
+      "thicknessMm": 18,
+      "materialSlot": "front",
+      "sheetId": "ply-18"
+    },
+    {
+      "name": "Drawer box sides",
+      "qty": "6",
+      "length": "d-60",
+      "width": "max((h-90)/3-50, 60)",
+      "thicknessMm": 12,
+      "materialSlot": "body",
+      "sheetId": "ply-12"
+    },
+    {
+      "name": "Drawer box front and back",
+      "qty": "6",
+      "length": "w-86",
+      "width": "max((h-90)/3-50, 60)",
+      "thicknessMm": 12,
+      "materialSlot": "body",
+      "sheetId": "ply-12"
+    },
+    {
+      "name": "Drawer base",
+      "qty": "3",
+      "length": "w-62",
+      "width": "d-60",
+      "thicknessMm": 6,
+      "materialSlot": "body",
+      "sheetId": "ply-6"
+    }
+  ],
+  "acceptsCutouts": false
+}

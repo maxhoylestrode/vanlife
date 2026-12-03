@@ -76,6 +76,41 @@ describe('cut list from items', () => {
     expect(ply18.sheets.length).toBeGreaterThanOrEqual(1)
     expect(cutListCsv(plans)).toContain('Side panels')
   })
+  it('gives a sensible drawer unit cut list at its smallest and largest sizes', () => {
+    const part = catalog.parts['drawer-unit']!
+    const sheets = Object.values(catalog.sheets)
+    for (const pick of ['min', 'max'] as const) {
+      const size = { x: part.dims.x[pick], y: part.dims.y[pick], z: part.dims.z[pick] }
+      const unit = makeItem('drawer-unit', { x: 0, y: size.y / 2, z: 1000 }, 0, size)
+      const plans = buildCutList([unit], catalog, (i) => itemDisplayName(i, catalog))
+      const panels = plans.flatMap((p) => p.panels)
+      const byName = (n: string) => panels.find((p) => p.name === n)!
+      expect(byName('Drawer front').qty, pick).toBe(3)
+      expect(byName('Drawer box sides').qty).toBe(6)
+      expect(byName('Drawer box front and back').qty).toBe(6)
+      expect(byName('Drawer base').qty).toBe(3)
+      // Three fronts plus two 3 mm gaps fill the height above the 82 mm plinth and below a 2 mm reveal
+      // (the cut list rounds to whole mm).
+      const front = byName('Drawer front')
+      expect(Math.abs(Math.min(front.length, front.width) * 3 + 6 - (size.y - 84))).toBeLessThanOrEqual(1.5)
+      // The drawer boxes fit inside the carcass and under their fronts.
+      const box = byName('Drawer box front and back')
+      expect(Math.max(box.length, box.width)).toBeLessThan(size.x - 36)
+      expect(Math.min(box.length, box.width)).toBeLessThan(Math.min(front.length, front.width))
+      expect(Math.max(byName('Drawer box sides').length, byName('Drawer box sides').width)).toBeLessThan(
+        size.z,
+      )
+      for (const p of panels) {
+        expect(p.length, p.name).toBeGreaterThan(0)
+        expect(p.width, p.name).toBeGreaterThan(0)
+        expect(
+          sheets.some((s) => s.id === p.sheetId),
+          p.sheetId,
+        ).toBe(true)
+      }
+      for (const plan of plans) expect(plan.splitCount, plan.sheet.id).toBe(0)
+    }
+  })
   it('makes panels for custom boxes', () => {
     const box = {
       ...makeItem('base-cabinet', { x: 0, y: 0, z: 0 }),

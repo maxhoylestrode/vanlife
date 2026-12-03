@@ -80,6 +80,13 @@ What this gives, honestly:
 - **Cabinets, sink and hob units, wall and tall cabinets**: panel thickness, edge bevels, door gaps and
   handle positions stay true at any size. Door count follows the cut list. Doors themselves stretch, which
   is what real doors do.
+- **Drawer unit**: three separate fronts with 3 mm shadow gaps and a centred 160 mm bar handle each. The
+  vertical keep zones cover the plinth, the 2 mm top reveal, each gap and a 20 mm band at the top and bottom
+  of every front, leaving one equal stretchy band inside each front. Any height change is shared equally by
+  the three fronts, so they stay the same height and the gaps stay 3 mm (a test checks this with the app's
+  own remap at several heights, against the procedural template's `drawerFronts`). Handles are rigid and
+  anchored at the middle of their front. Fronts are not repeated across the width (one full-width front per
+  drawer), and the drawer boxes are not modelled; a dark panel behind the fronts makes the gaps read as gaps.
 - **Sink unit**: the hole and basin keep their size; the strips of worktop around them stretch. It has no
   tap (the separate Tap part sits on the deck behind the basin, at the sink's `tap` snap point), so the
   sink's mass and cost leave the tap out.
@@ -103,7 +110,8 @@ is off in Settings.
 
 There were no reference drawings or models. Furniture proportions are ordinary campervan practice, not
 any product's datasheet: 18 mm ply carcasses, 6 mm backs, 80 mm recessed kick boards, 18 mm overlay doors
-with 2 mm gaps, 128 mm bar handles, a 38 mm worktop, a round sink with a 392 mm rim and a two-burner hob with about a
+with 2 mm gaps, 128 mm bar handles, drawer fronts split equally with 3 mm gaps and 160 mm handles, drawer
+boxes in 12 mm ply 50 mm lower than their fronts on 6 mm bases, a 38 mm worktop, a round sink with a 392 mm rim and a two-burner hob with about a
 500 x 380 mm plate, a 150 mm mattress. They are plausible, not verified.
 
 The van shell geometry beyond the JSON numbers (rib hat section and lightening holes, seal widths, door
