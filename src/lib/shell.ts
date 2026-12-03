@@ -58,6 +58,9 @@ export function ceilingYMin(van: VanModel, x0: number, x1: number): number {
   return Math.min(ceilingYAt(van, Math.max(Math.abs(x0), Math.abs(x1))), ceilingYAt(van, Math.min(Math.abs(x0), Math.abs(x1))))
 }
 
+/** +1 for the vehicle's left (x > 0), -1 for the right. See the axis convention in types.ts. */
+export const sideSign = (side: 'left' | 'right'): 1 | -1 => (side === 'left' ? 1 : -1)
+
 export interface ArchBox {
   side: 'left' | 'right'
   box: AABB
@@ -66,7 +69,7 @@ export interface ArchBox {
 export function archBoxes(van: VanModel): ArchBox[] {
   return van.wheelArches.map((a) => {
     const half = halfWidthMin(van, 0, a.height)
-    const sign = a.side === 'left' ? -1 : 1
+    const sign = sideSign(a.side)
     const outer = sign * half
     const inner = sign * (half - a.intrusionMm)
     return {
@@ -82,7 +85,7 @@ export function archBoxes(van: VanModel): ArchBox[] {
 /** Zone in front of the side sliding door that should stay clear so the door stays usable. */
 export function sideDoorZone(van: VanModel): AABB {
   const d = van.doors.side
-  const sign = d.side === 'left' ? -1 : 1
+  const sign = sideSign(d.side)
   const wall = sign * halfWidthAt(van, d.heightMm / 2)
   const inner = wall - sign * 500
   return {
@@ -96,18 +99,18 @@ export interface WallTarget {
   kind: 'wall' | 'rib'
 }
 
-/** Positions of the left and right surfaces seen by an item spanning the given bands. */
+/** Positions of the -x (vehicle right) and +x (vehicle left) surfaces seen by an item spanning the given bands. */
 export function wallTargets(van: VanModel, y0: number, y1: number, z0: number, z1: number) {
   const half = halfWidthMin(van, y0, y1)
-  const left: WallTarget[] = [{ x: -half, kind: 'wall' }]
-  const right: WallTarget[] = [{ x: half, kind: 'wall' }]
+  const neg: WallTarget[] = [{ x: -half, kind: 'wall' }]
+  const pos: WallTarget[] = [{ x: half, kind: 'wall' }]
   for (const r of van.ribs) {
     if (z1 > r.z - r.widthMm / 2 && z0 < r.z + r.widthMm / 2) {
-      left.push({ x: -half + r.depthMm, kind: 'rib' })
-      right.push({ x: half - r.depthMm, kind: 'rib' })
+      neg.push({ x: -half + r.depthMm, kind: 'rib' })
+      pos.push({ x: half - r.depthMm, kind: 'rib' })
     }
   }
-  return { left, right }
+  return { neg, pos }
 }
 
 export function polylineLength(points: [number, number][]): number {
@@ -120,31 +123,33 @@ export function polylineLength(points: [number, number][]): number {
   return l
 }
 
+/** Profile points split at the wall-top vertex: `wall` runs floor to wall top, `roof` runs wall top to centre line. */
+export function splitProfile(van: VanModel): { wall: [number, number][]; roof: [number, number][] } {
+  const top = van.dimensions.wallTopMm
+  const idx = van.profile.findIndex(([, y]) => y >= top)
+  const cut = idx < 0 ? van.profile.length - 1 : idx
+  return { wall: van.profile.slice(0, cut + 1), roof: van.profile.slice(cut) }
+}
+
 /** Surface areas in m2, from the cross-section profile. Wheel arches and openings are not deducted. */
 export function surfaceAreasM2(van: VanModel): Record<SurfaceId, number> {
   const p = van.profile
-  const widestIdx = p.reduce((m, pt, i) => (pt[0] > (p[m] as [number, number])[0] ? i : m), 0)
   const L = van.dimensions.lengthMm
-  const wall = polylineLength(p.slice(0, widestIdx + 1).map(([x, y]) => [x, y] as [number, number]))
-  const shoulderToTop = p.slice(widestIdx)
-  const roofHalf = polylineLength(shoulderToTop.map(([x, y]) => [x, y] as [number, number]))
+  const { wall, roof } = splitProfile(van)
   const m2 = (a: number) => a / 1e6
-  const crossArea = (() => {
-    let a = 0
-    for (let i = 1; i < p.length; i++) {
-      const [x0, y0] = p[i - 1] as [number, number]
-      const [x1, y1] = p[i] as [number, number]
-      a += ((x0 + x1) / 2) * (y1 - y0)
-    }
-    return 2 * a
-  })()
+  let cross = 0
+  for (let i = 1; i < p.length; i++) {
+    const [x0, y0] = p[i - 1] as [number, number]
+    const [x1, y1] = p[i] as [number, number]
+    cross += ((x0 + x1) / 2) * (y1 - y0)
+  }
   return {
     floor: m2(L * 2 * (p[0] as [number, number])[0]),
-    wall_left: m2(L * wall),
-    wall_right: m2(L * wall),
-    roof: m2(L * 2 * roofHalf),
-    bulkhead: m2(crossArea),
-    rear_doors: m2(crossArea),
+    wall_left: m2(L * polylineLength(wall)),
+    wall_right: m2(L * polylineLength(wall)),
+    roof: m2(L * 2 * polylineLength(roof)),
+    bulkhead: m2(2 * cross),
+    rear_doors: m2(2 * cross),
   }
 }
 

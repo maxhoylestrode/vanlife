@@ -45,14 +45,15 @@ export interface PlaceInput {
   ctx: SnapContext
 }
 
-type Wall = 'left' | 'right' | 'rear' | 'front'
-const WALL_YAW: Record<Wall, number> = { left: 90, right: 270, front: 180, rear: 0 }
+// neg = the wall at -x (vehicle right), pos = the wall at +x (vehicle left). Yaw turns the item's local +z (its front) into the van.
+type Wall = 'neg' | 'pos' | 'rear' | 'front'
+const WALL_YAW: Record<Wall, number> = { neg: 90, pos: 270, front: 180, rear: 0 }
 
 function nearestWall(p: Vec3, ctx: SnapContext, y: number): { wall: Wall; dist: number } {
   const half = halfWidthMin(ctx.van, Math.max(0, y - 200), y + 200)
   const cands: { wall: Wall; dist: number }[] = [
-    { wall: 'left', dist: p.x + half },
-    { wall: 'right', dist: half - p.x },
+    { wall: 'neg', dist: p.x + half },
+    { wall: 'pos', dist: half - p.x },
     { wall: 'rear', dist: p.z },
     { wall: 'front', dist: ctx.van.dimensions.lengthMm - p.z },
   ]
@@ -117,15 +118,15 @@ function clampToShell(c: Vec3, ext: Vec3, ctx: SnapContext, free: readonly Axis[
 function wallPlane(wall: Wall, box: AABB, ctx: SnapContext): number {
   if (wall === 'rear') return 0
   if (wall === 'front') return ctx.van.dimensions.lengthMm
-  const { left, right } = wallTargets(ctx.van, Math.max(0, box.min.y), box.max.y, box.min.z, box.max.z)
-  return wall === 'left' ? Math.max(...left.map((t) => t.x)) : Math.min(...right.map((t) => t.x))
+  const { neg, pos } = wallTargets(ctx.van, Math.max(0, box.min.y), box.max.y, box.min.z, box.max.z)
+  return wall === 'neg' ? Math.max(...neg.map((t) => t.x)) : Math.min(...pos.map((t) => t.x))
 }
 
 function placeOnWall(wall: Wall, input: PlaceInput, rawCentre: Vec3, yaw: number): Placement {
   const { ctx, size } = input
   const ext = itemExtents({ size, yaw })
-  const wallAxis: Axis = wall === 'left' || wall === 'right' ? 'x' : 'z'
-  const sign = wall === 'left' || wall === 'rear' ? 1 : -1
+  const wallAxis: Axis = wall === 'neg' || wall === 'pos' ? 'x' : 'z'
+  const sign = wall === 'neg' || wall === 'rear' ? 1 : -1
   const c = clampToShell({ ...rawCentre }, ext, ctx, wallAxis === 'x' ? ['z'] : ['x'])
   const apply = (centre: Vec3): Vec3 => {
     const plane = wallPlane(wall, aabbFromCentre(centre, ext), ctx)
@@ -142,9 +143,9 @@ function placeOnWall(wall: Wall, input: PlaceInput, rawCentre: Vec3, yaw: number
 function wallFromSurface(hit: Hit, ctx: SnapContext, y: number): Wall {
   switch (hit.surface.kind) {
     case 'wall_left':
-      return 'left'
+      return 'pos'
     case 'wall_right':
-      return 'right'
+      return 'neg'
     case 'bulkhead':
       return 'front'
     case 'rear_doors':
@@ -248,4 +249,21 @@ export function solveFreeMove(item: PlacedItem, targetXZ: { x: number; z: number
   const raw = clampToShell(v3(targetXZ.x, item.position.y, targetXZ.z), ext, ctx, ['x', 'z'])
   const { centre, guides } = snapBox(raw, ext, ['y'], ctx)
   return { position: { ...centre, y: item.position.y }, yaw: item.yaw, extents: ext, guides, valid: true }
+}
+
+/** Snap a bare point (ruler ends, rectangle corners, polygon vertices) to surfaces, edges and the grid. */
+export function snapPoint(p: Vec3, axes: readonly Axis[], ctx: SnapContext): { point: Vec3; guides: Guide[] } {
+  const c = { ...p }
+  const guides: Guide[] = []
+  const box = aabbFromCentre(c, v3(0, 0, 0))
+  for (const axis of axes) {
+    const res = ctx.settings.snapToObjects ? bestSnap(c[axis], 0, axisTargets(axis, box, ctx), ctx.settings.thresholdMm) : null
+    if (res) {
+      c[axis] += res.delta
+      guides.push({ axis, value: res.target.pos, kind: res.target.kind, centre: { ...c }, size: v3(0, 0, 0) })
+    } else if (ctx.settings.gridMm > 0) {
+      c[axis] = roundTo(c[axis], ctx.settings.gridMm)
+    }
+  }
+  return { point: c, guides }
 }

@@ -100,6 +100,7 @@ export const vanSchema: z.ZodType<VanModel> = z
       widthFloorMm: num.positive(),
       widthMaxMm: num.positive(),
       heightMm: num.positive(),
+      wallTopMm: num.positive(),
       wheelbaseMm: num.positive(),
       variant: z.string(),
     }),
@@ -135,6 +136,8 @@ export const vanSchema: z.ZodType<VanModel> = z
     const last = p[p.length - 1]
     if (!first || !last || first[1] !== 0) ctx.addIssue({ code: 'custom', message: 'profile must start at the floor (y = 0)' })
     if (last && last[0] !== 0) ctx.addIssue({ code: 'custom', message: 'profile must end on the centre line (x = 0)' })
+    if (!p.some(([, y]) => y === v.dimensions.wallTopMm))
+      ctx.addIssue({ code: 'custom', message: 'dimensions.wallTopMm must equal the y of a profile vertex' })
     for (let i = 1; i < p.length; i++) {
       if ((p[i] as [number, number])[1] <= (p[i - 1] as [number, number])[1])
         ctx.addIssue({ code: 'custom', message: 'profile y values must strictly increase' })

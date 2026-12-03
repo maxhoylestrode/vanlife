@@ -63,9 +63,9 @@ export function axisTargets(axis: Axis, box: AABB, ctx: SnapContext, only?: Plac
 
   if (!only) {
     if (axis === 'x') {
-      const { left, right } = wallTargets(van, Math.max(0, box.min.y), box.max.y, box.min.z, box.max.z)
-      for (const t of left) out.push({ pos: t.x, align: 'min', kind: t.kind })
-      for (const t of right) out.push({ pos: t.x, align: 'max', kind: t.kind })
+      const { neg, pos } = wallTargets(van, Math.max(0, box.min.y), box.max.y, box.min.z, box.max.z)
+      for (const t of neg) out.push({ pos: t.x, align: 'min', kind: t.kind })
+      for (const t of pos) out.push({ pos: t.x, align: 'max', kind: t.kind })
       out.push({ pos: 0, align: 'centre', kind: 'centre' })
     } else if (axis === 'y') {
       out.push({ pos: 0, align: 'min', kind: 'floor' })

@@ -1,6 +1,7 @@
 // Plain, serialisable data types. Everything is millimetres / kilograms / GBP.
 // Axis convention (see docs/van-shell-spec.md):
-//   x = across the van, 0 at the centre line, +x is the vehicle's right (driver's side in the UK)
+//   x = across the van, 0 at the centre line. Facing the cab (+z) with y up, +x is the vehicle's LEFT
+//       (nearside in the UK), so the 'left' wall is at +x and the 'right' wall is at -x.
 //   y = up from the finished-floor datum (floor top = 0)
 //   z = along the van, 0 at the rear doors, increasing toward the cab bulkhead
 
@@ -145,6 +146,8 @@ export interface VanModel {
     widthFloorMm: number
     widthMaxMm: number
     heightMm: number
+    /** Height where the side walls end and the roof curve starts. Must match a profile vertex. */
+    wallTopMm: number
     wheelbaseMm: number
     variant: string
   }

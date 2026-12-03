@@ -9,32 +9,97 @@
     "widthMaxMm": 1787,
     "heightMm": 1974,
     "wheelbaseMm": 4325,
-    "variant": "LWB / high roof"
+    "variant": "LWB / high roof",
+    "wallTopMm": 1450
   },
   "profile": [
-    [870, 0],
-    [893.5, 850],
-    [890, 1450],
-    [820, 1800],
-    [600, 1925],
-    [300, 1962],
-    [0, 1974]
+    [
+      870,
+      0
+    ],
+    [
+      893.5,
+      850
+    ],
+    [
+      890,
+      1450
+    ],
+    [
+      820,
+      1800
+    ],
+    [
+      600,
+      1925
+    ],
+    [
+      300,
+      1962
+    ],
+    [
+      0,
+      1974
+    ]
   ],
   "wheelArches": [
-    { "side": "left", "zStart": 1200, "length": 800, "height": 380, "intrusionMm": 218 },
-    { "side": "right", "zStart": 1200, "length": 800, "height": 380, "intrusionMm": 218 }
+    {
+      "side": "left",
+      "zStart": 1200,
+      "length": 800,
+      "height": 380,
+      "intrusionMm": 218
+    },
+    {
+      "side": "right",
+      "zStart": 1200,
+      "length": 800,
+      "height": 380,
+      "intrusionMm": 218
+    }
   ],
   "ribs": [
-    { "z": 350, "depthMm": 22, "widthMm": 60 },
-    { "z": 900, "depthMm": 22, "widthMm": 60 },
-    { "z": 2100, "depthMm": 22, "widthMm": 60 },
-    { "z": 3500, "depthMm": 22, "widthMm": 60 },
-    { "z": 4000, "depthMm": 22, "widthMm": 60 }
+    {
+      "z": 350,
+      "depthMm": 22,
+      "widthMm": 60
+    },
+    {
+      "z": 900,
+      "depthMm": 22,
+      "widthMm": 60
+    },
+    {
+      "z": 2100,
+      "depthMm": 22,
+      "widthMm": 60
+    },
+    {
+      "z": 3500,
+      "depthMm": 22,
+      "widthMm": 60
+    },
+    {
+      "z": 4000,
+      "depthMm": 22,
+      "widthMm": 60
+    }
   ],
   "doors": {
-    "rear": { "widthMm": 1555, "heightMm": 1846 },
-    "side": { "side": "left", "zStart": 2150, "widthMm": 1260, "heightMm": 1818 },
-    "bulkhead": { "widthMm": 0, "heightMm": 0 }
+    "rear": {
+      "widthMm": 1555,
+      "heightMm": 1846
+    },
+    "side": {
+      "side": "left",
+      "zStart": 2150,
+      "widthMm": 1260,
+      "heightMm": 1818
+    },
+    "bulkhead": {
+      "widthMm": 0,
+      "heightMm": 0
+    }
   },
   "payloadKg": 1085,
   "unusableZones": [],

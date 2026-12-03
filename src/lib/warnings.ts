@@ -73,8 +73,8 @@ export function narrowestWalkway(
     const here = relevant.filter((b) => z > b.box.min.z && z < b.box.max.z)
     if (here.length === 0) continue
     const half = wallTargets(van, bandLo, bandHi, z, z)
-    const lo = (half.left[0] as { x: number }).x
-    const hi = (half.right[0] as { x: number }).x
+    const lo = (half.neg[0] as { x: number }).x
+    const hi = (half.pos[0] as { x: number }).x
     const spans = here.map((b) => [Math.max(lo, b.box.min.x), Math.min(hi, b.box.max.x)] as [number, number]).sort((a, b) => a[0] - b[0])
     let cursor = lo
     let maxGap = 0
@@ -121,10 +121,10 @@ export function computeWarnings(
       }
     }
     // Info: flat against bare wall where a rib sticks out
-    const { left, right } = wallTargets(van, Math.max(0, box.min.y), box.max.y, box.min.z, box.max.z)
-    const bareLeft = (left[0] as { x: number }).x
-    const bareRight = (right[0] as { x: number }).x
-    const hasRib = left.length > 1
+    const { neg, pos } = wallTargets(van, Math.max(0, box.min.y), box.max.y, box.min.z, box.max.z)
+    const bareLeft = (neg[0] as { x: number }).x
+    const bareRight = (pos[0] as { x: number }).x
+    const hasRib = neg.length > 1
     if (hasRib && (Math.abs(box.min.x - bareLeft) < 3 || Math.abs(box.max.x - bareRight) < 3)) {
       push('rib-clash', [it.id], `${nameOf(it)} sits flat on the wall where a rib sticks out. Pack it out or notch it.`, centreOf(box), 'info')
     }
@@ -151,11 +151,11 @@ export function computeWarnings(
     if (part.mount === 'floor' && !it.parentId && box.min.y > 5) {
       push('mount-missing', [it.id], `${nameOf(it)} is meant to sit on the floor but is ${Math.round(box.min.y)} mm off it`, at)
     } else if (part.mount === 'wall') {
-      const { left, right } = wallTargets(van, Math.max(0, box.min.y), box.max.y, box.min.z, box.max.z)
+      const { neg, pos } = wallTargets(van, Math.max(0, box.min.y), box.max.y, box.min.z, box.max.z)
       const L = van.dimensions.lengthMm
       const touching =
-        left.some((t) => Math.abs(box.min.x - t.x) < 15) ||
-        right.some((t) => Math.abs(box.max.x - t.x) < 15) ||
+        neg.some((t) => Math.abs(box.min.x - t.x) < 15) ||
+        pos.some((t) => Math.abs(box.max.x - t.x) < 15) ||
         Math.abs(box.min.z) < 15 ||
         Math.abs(box.max.z - L) < 15
       if (!touching) push('mount-missing', [it.id], `${nameOf(it)} needs a wall to mount on but is not touching one`, at)

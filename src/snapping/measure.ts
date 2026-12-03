@@ -15,8 +15,9 @@ export interface WallGaps {
 export function gapsToShell(van: VanModel, b: AABB): WallGaps {
   const half = halfWidthMin(van, Math.max(0, b.min.y), b.max.y)
   return {
-    left: b.min.x + half,
-    right: half - b.max.x,
+    // +x is the vehicle's left, -x its right (see types.ts)
+    left: half - b.max.x,
+    right: b.min.x + half,
     rear: b.min.z,
     front: van.dimensions.lengthMm - b.max.z,
     floor: b.min.y,

@@ -19,7 +19,7 @@ describe('van shell maths', () => {
     const a = archBoxes(van)
     expect(a).toHaveLength(2)
     const left = a.find((x) => x.side === 'left')!
-    expect(left.box.min.x).toBeCloseTo(-870)
+    expect(left.box.max.x).toBeCloseTo(870) // vehicle left is +x
     expect(left.box.max.x - left.box.min.x).toBeCloseTo(218)
   })
   it('flags boxes that poke out', () => {

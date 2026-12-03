@@ -50,7 +50,7 @@ describe('warnings', () => {
     expect(g!.gap).toBeLessThan(500)
   })
   it('flags items blocking the side door', () => {
-    const blocker = makeItem('base-cabinet', { x: -700, y: 390, z: 2700 }, 90)
+    const blocker = makeItem('base-cabinet', { x: 700, y: 390, z: 2700 }, 270) // sliding door is on the left, +x
     expect(kinds([blocker])).toContain('door-blocked')
   })
   it('flags blocked door swing clearances', () => {
