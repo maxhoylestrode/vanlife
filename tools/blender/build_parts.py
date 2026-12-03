@@ -790,6 +790,9 @@ def main(argv):
             continue
         path = build_part(pid, previews)
         print(f"{pid}: {os.path.getsize(path) / 1024:.1f} KB")
+        for w in vlb.WARNINGS:
+            print(f"  WARNING {pid} {w}")
+        vlb.WARNINGS.clear()
 
 
 if __name__ == "__main__":

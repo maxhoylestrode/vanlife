@@ -445,6 +445,9 @@ def build(van, out_path, previews=None):
     for o in objs:
         tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
         print(f"  {o.name}: {tris} tris")
+    for w in vlb.WARNINGS:
+        print(f"  WARNING {w}")
+    vlb.WARNINGS.clear()
     vlb.export_glb(objs, out_path, texcoords=True)
     print(f"{out_path}: {os.path.getsize(out_path) / 1024:.1f} KB")
     if previews:

@@ -269,12 +269,12 @@ def _fix_ring_walls(bm, outer, inner, y0, y1):
     oz = sum(p[1] for p in outer) / len(outer)
     ix = sum(p[0] for p in inner) / len(inner)
     iz = sum(p[1] for p in inner) / len(inner)
-    oset = {(round(x, 6), round(z, 6)) for x, z in outer}
+    oset = {(round(x, 2), round(z, 2)) for x, z in outer}
     for f in bm.faces:
         if abs(f.normal.y) > 0.5:
             continue
         c = f.calc_center_median()
-        is_outer = all((round(v.co.x, 6), round(v.co.z, 6)) in oset for v in f.verts)
+        is_outer = all((round(v.co.x, 2), round(v.co.z, 2)) in oset for v in f.verts)
         radial = Vector((c.x - ox, 0, c.z - oz)) if is_outer else Vector((c.x - ix, 0, c.z - iz))
         want = 1 if is_outer else -1
         if f.normal.dot(radial) * want < 0:
@@ -359,6 +359,26 @@ def transform(bm, translate=(0, 0, 0), rotate=None, scale=None):
 # Model: named groups of geometry, one exported mesh object (one material) per group.
 
 
+WARNINGS: list[str] = []
+
+
+def check_closed_normals(piece, label):
+    """For a closed piece, every face normal must point out of the solid: compare with Blender's own
+    recalculation and record a warning for any face that disagrees (an inside-out face would vanish
+    under back-face culling in the app)."""
+    if not piece.faces or any(len(e.link_faces) != 2 for e in piece.edges):
+        return
+    piece.normal_update()
+    before = [f.normal.copy() for f in piece.faces]
+    test = piece.copy()
+    bmesh.ops.recalc_face_normals(test, faces=test.faces[:])
+    test.normal_update()
+    bad = sum(1 for n, f in zip(before, test.faces) if n.dot(f.normal) < 0)
+    test.free()
+    if bad:
+        WARNINGS.append(f"{label}: {bad} of {len(before)} faces point into the solid")
+
+
 @dataclass
 class Group:
     name: str
@@ -381,6 +401,7 @@ class Model:
         if translate != (0, 0, 0) or rotate is not None or scale is not None:
             transform(piece, translate, rotate, scale)
         g = self.groups[name]
+        check_closed_normals(piece, name)
         dst = g.bm
         src_uv = piece.loops.layers.uv.active
         dst_uv = dst.loops.layers.uv.active
