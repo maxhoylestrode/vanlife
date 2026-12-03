@@ -1,5 +1,15 @@
 import type { AABB, Axis, Mount, PlacedItem, Vec3 } from '@/lib/types'
-import { aabbFromCentre, clamp, itemAABB, itemExtents, normaliseYaw, roundTo, v3, AXES } from '@/lib/geometry'
+import {
+  aabbFromCentre,
+  clamp,
+  itemAABB,
+  itemExtents,
+  normaliseYaw,
+  rotateXZ,
+  roundTo,
+  v3,
+  AXES,
+} from '@/lib/geometry'
 import { archBoxes, ceilingYMin, halfWidthMin, wallTargets } from '@/lib/shell'
 import { axisTargets, bestSnap } from './targets'
 import type { SnapContext, TargetKind } from './targets'
@@ -41,6 +51,10 @@ export interface PlaceInput {
   size: Vec3
   /** Rotation the user asked for, added on top of any automatic wall orientation. */
   manualYaw: number
+  /** The placed part's own tags. A parent's snap point named after one of them is a mounting spot. */
+  tags?: string[]
+  /** manualYaw is already the item's full yaw (moving a placed item), not an extra turn. */
+  manualYawIsAbsolute?: boolean
   hit: Hit
   ctx: SnapContext
 }
@@ -190,8 +204,33 @@ function parentAllows(parent: PlacedItem, input: PlaceInput): boolean {
   return (input.parentTags ?? []).some((t) => tags.includes(t))
 }
 
+/** How close (mm, in plan) the cursor must come to a parent's mounting spot to snap onto it. */
+export const MOUNT_SNAP_MM = 160
+
+/**
+ * A mounting spot on the parent for this part: the parent's snap point named after one of the part's tags
+ * (the sink unit's "tap" point, behind the basin), in world millimetres. The point's `at` is a fraction of
+ * the parent's size in its own frame.
+ */
+export function mountSpot(parent: PlacedItem, input: Pick<PlaceInput, 'tags' | 'ctx'>): Vec3 | undefined {
+  const def = parent.partId ? input.ctx.parts[parent.partId] : undefined
+  const sp = def?.snapPoints.find((p) => (input.tags ?? []).includes(p.name))
+  if (!sp) return undefined
+  const [fx, fy, fz] = sp.at
+  const [dx, dz] = rotateXZ(fx * parent.size.x, fz * parent.size.z, parent.yaw)
+  return v3(parent.position.x + dx, parent.position.y + fy * parent.size.y, parent.position.z + dz)
+}
+
 function placeOnItem(parent: PlacedItem, input: PlaceInput): Placement {
   const { ctx, size, hit } = input
+  const spot = mountSpot(parent, input)
+  if (spot && Math.hypot(hit.point.x - spot.x, hit.point.z - spot.z) <= MOUNT_SNAP_MM) {
+    // On the spot: face the same way as the parent (a tap's spout over the basin).
+    const yaw = normaliseYaw(input.manualYawIsAbsolute ? parent.yaw : parent.yaw + input.manualYaw)
+    const ext = itemExtents({ size, yaw })
+    const position = v3(spot.x, itemAABB(parent).max.y + ext.y / 2, spot.z)
+    return { position, yaw, extents: ext, guides: [], parentId: parent.id, valid: true }
+  }
   const yaw = normaliseYaw(input.manualYaw)
   const ext = itemExtents({ size, yaw })
   const pb = itemAABB(parent)

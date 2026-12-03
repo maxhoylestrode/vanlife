@@ -20,6 +20,7 @@ function place(
     defaultMountY: part.defaultMountY,
     size: { x: part.dims.x.default, y: part.dims.y.default, z: part.dims.z.default },
     manualYaw: opts.manualYaw ?? 0,
+    tags: part.tags,
     hit,
     ctx: ctxFor(opts.items ?? [], { gridMm: opts.grid ?? 0, snapToObjects: opts.snap ?? true }),
   })
@@ -91,6 +92,45 @@ describe('placement snapping', () => {
     expect(onCab.reason).toMatch(/sink/)
     const onFloor = place('tap', floorHit(0, 2000))
     expect(onFloor.valid).toBe(false)
+  })
+
+  it('drops a tap on the sink deck behind the basin, facing the way the sink faces', () => {
+    // Sink against the left wall, turned to face into the van (yaw 270 turns its front to -x).
+    const sink = { ...makeItem('sink-unit', { x: 600, y: 430, z: 2000 }), yaw: 270 }
+    const tapPart = catalog.parts['tap']!
+    const near = place(
+      'tap',
+      { point: { x: 700, y: 860, z: 2030 }, surface: { kind: 'item', itemId: sink.id, topFace: true } },
+      { items: [sink] },
+    )
+    expect(near.valid).toBe(true)
+    expect(near.parentId).toBe(sink.id)
+    expect(near.yaw).toBe(270)
+    // 0.352 of the sink depth behind its centre, i.e. toward the wall, on the centre line of the basin.
+    expect(near.position.x).toBeCloseTo(600 + 0.352 * 500)
+    expect(near.position.z).toBeCloseTo(2000)
+    expect(near.position.y - near.extents.y / 2).toBeCloseTo(860)
+    expect(near.extents.x).toBeCloseTo(tapPart.dims.z.default)
+    // Far from the spot the tap goes roughly where it is dropped (edge snapping may nudge it), unturned.
+    const far = place(
+      'tap',
+      { point: { x: 500, y: 860, z: 2200 }, surface: { kind: 'item', itemId: sink.id, topFace: true } },
+      { items: [sink] },
+    )
+    expect(far.yaw).toBe(0)
+    expect(Math.abs(far.position.z - 2200)).toBeLessThan(60)
+    expect(far.position.x).toBeLessThan(600)
+  })
+
+  it('also sits a tap on a worktop', () => {
+    const top = makeItem('worktop', { x: 0, y: 880, z: 2800 })
+    const p = place(
+      'tap',
+      { point: { x: 0, y: 899, z: 2800 }, surface: { kind: 'item', itemId: top.id, topFace: true } },
+      { items: [top] },
+    )
+    expect(p.valid).toBe(true)
+    expect(p.parentId).toBe(top.id)
   })
 
   it('snaps to the grid when no object is near', () => {

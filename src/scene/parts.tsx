@@ -147,14 +147,14 @@ function Template({ item }: { item: PlacedItem }) {
         <group>
           <Cabinet item={item} w={w} h={h} d={d} topSlab={38} />
           <B s={[w, 38, d]} p={[0, h / 2 - 19, 0]} m={topMat} />
-          <B s={[w * 0.68, 8, d * 0.62]} p={[0, h / 2 + 3, -d * 0.04]} m={steel()} cast={false} />
+          {/* Basin only, set forward: the Tap part snaps onto the deck behind it (its "tap" snap point). */}
+          <B s={[w * 0.68, 8, d * 0.56]} p={[0, h / 2 + 3, d * 0.06]} m={steel()} cast={false} />
           <B
-            s={[w * 0.6, 4, d * 0.5]}
-            p={[0, h / 2 + 7, -d * 0.04]}
+            s={[w * 0.6, 4, d * 0.46]}
+            p={[0, h / 2 + 7, d * 0.06]}
             m={plainMaterial('#9aa0a6', { roughness: 0.25, metalness: 0.9 })}
             cast={false}
           />
-          <Cyl r={22} h={110} p={[0, h / 2 + 60, -d * 0.36]} m={steel()} />
         </group>
       )
     case 'hob':

@@ -89,6 +89,9 @@ tank battery inverter fusebox tap window vent bed`. Dimensions come from the ite
 floor abs sqrt`. No code is evaluated.
 - `cutList`: panels with formula `qty`, `length`, `width`, the material slot and the sheet (`sheetId`).
 - `clearances`, `snapPoints`, `materialSlots`, `tags`, `kind` (`cutout` for windows and vents).
+- `snapPoints` are named spots as fractions of the size. A child part with mount `item` that is dropped within
+  160 mm (in plan) of a parent's snap point named after one of the child's tags lands exactly there and turns
+  to face the way the parent faces. The sink unit's `tap` point is how the Tap finds its place.
 
 ### A material or sheet
 
@@ -181,7 +184,9 @@ Honest list of what is not as good as it should be:
   at the default zoom.
 - **Part models are generic**, not any product. Proportions are ordinary campervan practice. Hardware
   shrinks proportionally when a part is made much smaller than its default, drawers are not modelled (cabinets
-  have doors only), and the sink unit has its own tap, so adding the separate tap part gives two.
+  have doors only). The sink unit has no tap of its own: add the Tap part, which snaps onto the deck behind
+  the basin. That spot is a fixed fraction of the sink's size, so on a sink resized far from its default depth
+  the tap can land a little off the basin's centre line or too close to the rim; drag it to fine-tune.
 - **Snapping is axis-aligned.** Parts can be rotated freely and still snap by their bounding box, which is
   approximate for angles that are not multiples of 90 degrees.
 - **The cut list is a simple shelf-packing estimate**, not an optimiser, and ignores grain direction. Order a

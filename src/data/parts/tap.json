@@ -24,7 +24,7 @@
     }
   ],
   "clearances": [],
-  "description": "Mixer tap. Only fits on a sink unit.",
+  "description": "Mixer tap. Sits on a sink unit (it snaps behind the basin, spout toward the front) or on a worktop.",
   "materialSlots": [
     {
       "slot": "body",
@@ -60,7 +60,7 @@
       "default": 120
     }
   },
-  "parentTags": ["sink"],
+  "parentTags": ["sink", "worktop"],
   "mass": "0.4",
   "cost": "28"
 }

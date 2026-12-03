@@ -313,37 +313,13 @@ def sink_unit(c: Ctx):
     for k in range(6):
         ang = k * math.pi / 3
         c.m.add(gdh, box(14, 1.2, 3, 0, 1), (math.cos(ang) * 14, H / 2 - 146.2, cz + math.sin(ang) * 14), rotate=(0, -ang, 0))
-    # Mixer tap behind the basin.
-    tz = cz - 176 - 22
-    tap_on(c, 0, H / 2, -D / 2 + 40 if tz < -D / 2 + 40 else tz, anchor=(0, H / 2, -D / 2 + 40 if tz < -D / 2 + 40 else tz), scale=0.85)
+    # No tap here: the Tap part is separate and snaps onto the flat deck behind the basin.
     c.edges(x=60, z=(20, 60))
     c.keep["x"].append([-200, 200])
     c.keep["z"].append([cz - 200, cz + 196])
     c.keep["y"].append([-H / 2, -H / 2 + 100])
     c.keep["y"].append([H / 2 - 240, H / 2])
     c.keep_repeat = {"x": [[-W / 2, -W / 2 + 60], [W / 2 - 60, W / 2]]}
-
-
-def tap_on(c: Ctx, x, y, z, anchor, scale=1.0, slot=None):
-    """Single-lever swan-neck mixer, base at (x, y, z), spout pointing +z."""
-    s = scale
-    g = c.rigid("chrome", anchor) if not slot else c.slot(slot)
-    c.m.add(g, lathe([(0, 0), (24 * s, 0), (24 * s, 4 * s), (20 * s, 8 * s), (0, 8 * s)], 32), (x, y, z))
-    c.m.add(g, lathe([(17 * s, 0), (16 * s, 70 * s), (14 * s, 86 * s), (0, 88 * s)], 32), (x, y + 6 * s, z))
-    pts = []
-    R = 52 * s
-    for k in range(17):
-        a = math.pi * k / 16
-        pts.append((x, y + 80 * s + R * math.sin(a) + (0 if k < 16 else 0), z + R - R * math.cos(a)))
-    pts.insert(0, (x, y + 40 * s, z))
-    pts.append((x, y + 80 * s - 12 * s, z + 2 * R))
-    c.m.add(g, tube(pts, 8.5 * s, 18), (0, 0, 0))
-    ga = c.rigid("black", anchor) if not slot else c.auth("black")
-    c.m.add(ga, cylinder(7.5 * s, 6 * s, 18, "y"), (x, y + 80 * s - 15 * s, z + 2 * R))
-    # Lever on the side of the body.
-    gl = c.rigid("chrome", anchor) if not slot else g
-    c.m.add(gl, cylinder(9 * s, 18 * s, 20, "x"), (x + 20 * s, y + 62 * s, z))
-    c.m.add(gl, box(8 * s, 9 * s, 62 * s, 3 * s, 2), (x + 26 * s, y + 70 * s, z - 28 * s), rotate=(-0.35, 0, 0))
 
 
 def tap(c: Ctx):

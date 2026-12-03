@@ -123,6 +123,7 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       const placement = solvePlacement({
         mount: part.mount,
         parentTags: part.parentTags,
+        tags: part.tags,
         orientToWall: part.orientToWall,
         defaultMountY: part.defaultMountY,
         size: { x: part.dims.x.default, y: part.dims.y.default, z: part.dims.z.default },
@@ -203,10 +204,12 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
         placement = solvePlacement({
           mount: part.mount,
           parentTags: part.parentTags,
+          tags: part.tags,
           orientToWall: part.orientToWall,
           defaultMountY: part.defaultMountY,
           size: primary.size,
           manualYaw: keepsYaw ? g.startYaw : 0,
+          manualYawIsAbsolute: true,
           hit: {
             ...hitRaw,
             point: {

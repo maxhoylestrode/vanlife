@@ -80,7 +80,9 @@ What this gives, honestly:
 - **Cabinets, sink and hob units, wall and tall cabinets**: panel thickness, edge bevels, door gaps and
   handle positions stay true at any size. Door count follows the cut list. Doors themselves stretch, which
   is what real doors do.
-- **Sink unit**: the hole and basin keep their size; the strips of worktop around them stretch.
+- **Sink unit**: the hole and basin keep their size; the strips of worktop around them stretch. It has no
+  tap (the separate Tap part sits on the deck behind the basin, at the sink's `tap` snap point), so the
+  sink's mass and cost leave the tap out.
 - **Hob unit and hob**: the hob insert keeps its size and shrinks only when the unit is narrower than the
   hob.
 - **Bed, bench, worktop, shelf, tanks, battery, inverter, fuse box**: rounded edges keep their radius, flat

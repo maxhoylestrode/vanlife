@@ -7,6 +7,10 @@
       "at": [0, 0.5, 0]
     },
     {
+      "name": "tap",
+      "at": [0, 0.5, -0.352]
+    },
+    {
       "name": "front",
       "at": [0, 0, 0.5]
     },
@@ -31,7 +35,7 @@
       "kind": "door-swing"
     }
   ],
-  "description": "Base unit with an inset stainless sink. Taps mount on top.",
+  "description": "Base unit with an inset stainless sink and no tap: add the Tap part, it snaps onto the deck behind the basin.",
   "materialSlots": [
     {
       "slot": "body",
@@ -78,8 +82,8 @@
     }
   },
   "orientToWall": true,
-  "mass": "(2*h*d + 2*(w-36)*d + w*h)/1e6*18*0.6 + w*h/1e6*6*0.6 + 6",
-  "cost": "(2*h*d + 2*(w-36)*d + w*h)/1e6*14 + w*h/1e6*6*6.3 + 190",
+  "mass": "(2*h*d + 2*(w-36)*d + w*h)/1e6*18*0.6 + w*h/1e6*6*0.6 + 5.6",
+  "cost": "(2*h*d + 2*(w-36)*d + w*h)/1e6*14 + w*h/1e6*6*6.3 + 162",
   "cutList": [
     {
       "name": "Side panels",
