@@ -158,14 +158,34 @@
     "kgPerM2PerMm": 1.2
   },
   {
+    "id": "upholstery-grey",
+    "name": "Upholstery, grey",
+    "group": "fabric",
+    "baseColor": "#7e8796",
+    "roughness": 0.95,
+    "metalness": 0,
+    "uvScaleMm": 400,
+    "pricePerM2": 28
+  },
+  {
+    "id": "upholstery-sand",
+    "name": "Upholstery, sand",
+    "group": "fabric",
+    "baseColor": "#c9b79c",
+    "roughness": 0.95,
+    "metalness": 0,
+    "uvScaleMm": 400,
+    "pricePerM2": 28
+  },
+  {
     "id": "fabric",
-    "name": "Fabric",
+    "name": "Check fabric",
     "group": "fabric",
     "textureId": "fabric_pattern_05",
     "baseColor": "#ffffff",
     "roughness": 0.95,
     "metalness": 0,
-    "uvScaleMm": 400,
+    "uvScaleMm": 240,
     "pricePerM2": 28
   },
   {

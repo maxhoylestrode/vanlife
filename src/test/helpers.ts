@@ -6,8 +6,18 @@ import type { PlacedItem, Project, Vec3 } from '@/lib/types'
 
 export const van = catalog.vans[DEFAULT_VAN_ID]!
 
-export function ctxFor(items: PlacedItem[] = [], settings: Partial<SnapSettings> = {}, ignore: string[] = []): SnapContext {
-  return { van, items, parts: catalog.parts, ignoreIds: new Set(ignore), settings: { ...DEFAULT_SNAP, ...settings } }
+export function ctxFor(
+  items: PlacedItem[] = [],
+  settings: Partial<SnapSettings> = {},
+  ignore: string[] = [],
+): SnapContext {
+  return {
+    van,
+    items,
+    parts: catalog.parts,
+    ignoreIds: new Set(ignore),
+    settings: { ...DEFAULT_SNAP, ...settings },
+  }
 }
 
 export function makeItem(partId: string, position: Vec3, yaw = 0, size?: Partial<Vec3>): PlacedItem {

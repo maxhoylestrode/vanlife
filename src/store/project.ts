@@ -66,5 +66,5 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   load: (p) => set({ history: createHistory(p), tx: null }),
 }))
 
-export const useProject = <T,>(sel: (p: Project) => T): T => useProjectStore((s) => sel(s.history.present))
+export const useProject = <T>(sel: (p: Project) => T): T => useProjectStore((s) => sel(s.history.present))
 export const getProject = (): Project => useProjectStore.getState().history.present

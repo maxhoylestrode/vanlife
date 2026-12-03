@@ -5,11 +5,7 @@ import { OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-thr
 import { catalog } from '@/data/catalog'
 import { getProject, useProject } from '@/store/project'
 import { useUI } from '@/store/ui'
-import { archBoxes, halfWidthMin } from '@/lib/shell'
-import { itemAABB } from '@/lib/geometry'
-
-const EYE_HEIGHT_MM = 1650
-const RADIUS_MM = 230
+import { EYE_HEIGHT_MM, walkStep } from '@/lib/walk'
 
 function useVan() {
   const vanId = useProject((p) => p.vanId)
@@ -22,7 +18,10 @@ function useOrthoFit(lengthM: number, along: 'z' | 'both') {
   useEffect(() => {
     const cam = camera as THREE.OrthographicCamera
     if (!cam.isOrthographicCamera) return
-    cam.zoom = Math.min(size.height / (lengthM * 1.5), along === 'both' ? size.width / 3.2 : size.width / (lengthM * 1.5))
+    cam.zoom = Math.min(
+      size.height / (lengthM * 1.5),
+      along === 'both' ? size.width / 3.2 : size.width / (lengthM * 1.5),
+    )
     cam.updateProjectionMatrix()
     invalidate()
   }, [camera, size.width, size.height, lengthM, along, invalidate])
@@ -49,10 +48,21 @@ function OrbitRig({ lengthM }: { lengthM: number }) {
 function OrthoRig({ lengthM, mode }: { lengthM: number; mode: 'top' | 'side' }) {
   const top = mode === 'top'
   const cam = useRef<THREE.OrthographicCamera>(null)
-  const position = useMemo<[number, number, number]>(() => (top ? [0, 30, lengthM / 2] : [-30, 1, lengthM / 2]), [top, lengthM])
+  const position = useMemo<[number, number, number]>(
+    () => (top ? [0, 30, lengthM / 2] : [-30, 1, lengthM / 2]),
+    [top, lengthM],
+  )
   return (
     <>
-      <OrthographicCamera ref={cam} makeDefault position={position} up={top ? [0, 0, 1] : [0, 1, 0]} near={0.1} far={200} zoom={120} />
+      <OrthographicCamera
+        ref={cam}
+        makeDefault
+        position={position}
+        up={top ? [0, 0, 1] : [0, 1, 0]}
+        near={0.1}
+        far={200}
+        zoom={120}
+      />
       <OrbitControls
         makeDefault
         enableRotate={false}
@@ -119,7 +129,8 @@ function WalkRig() {
   useFrame((_, dt) => {
     if (!van) return
     const speed = (keys.has('shift') ? 2.8 : 1.4) * 1000 * Math.min(dt, 0.05)
-    const fwd = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0)
+    const fwd =
+      (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0)
     const strafe = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0)
     const turn = (keys.has('arrowleft') ? 1 : 0) - (keys.has('arrowright') ? 1 : 0)
     yaw.current += turn * dt * 1.6
@@ -129,21 +140,23 @@ function WalkRig() {
       const fz = -Math.cos(yaw.current)
       const dx = (fx * fwd + -fz * strafe) * speed
       const dz = (fz * fwd + fx * strafe) * speed
-      const boxes = getProject().items.filter((i) => !i.hidden && itemAABB(i).min.y < EYE_HEIGHT_MM - 150 && itemAABB(i).max.y > 150).map(itemAABB)
-      const arches = archBoxes(van).map((a) => a.box)
-      const blocked = (x: number, z: number) => {
-        const half = halfWidthMin(van, 100, 1500) - RADIUS_MM
-        if (Math.abs(x) > half || z < RADIUS_MM || z > van.dimensions.lengthMm - RADIUS_MM) return true
-        return [...boxes, ...arches].some((b) => x > b.min.x - RADIUS_MM && x < b.max.x + RADIUS_MM && z > b.min.z - RADIUS_MM && z < b.max.z + RADIUS_MM)
-      }
-      if (!blocked(pos.current.x + dx, pos.current.z)) pos.current.x += dx
-      if (!blocked(pos.current.x, pos.current.z + dz)) pos.current.z += dz
+      const next = walkStep(van, getProject().items, pos.current, dx, dz)
+      pos.current.x = next.x
+      pos.current.z = next.z
     }
     camera.position.set(pos.current.x / 1000, EYE_HEIGHT_MM / 1000, pos.current.z / 1000)
     camera.rotation.order = 'YXZ'
     camera.rotation.set(pitch.current, yaw.current, 0)
   })
-  return <PerspectiveCamera makeDefault position={[0, EYE_HEIGHT_MM / 1000, 0.65]} fov={72} near={0.03} far={100} />
+  return (
+    <PerspectiveCamera
+      makeDefault
+      position={[0, EYE_HEIGHT_MM / 1000, 0.65]}
+      fov={72}
+      near={0.03}
+      far={100}
+    />
+  )
 }
 
 export function CameraRig() {

@@ -15,7 +15,9 @@ export function migrateProject(raw: unknown): Project {
   let cur = { ...(raw as Record<string, unknown>) }
   let v = typeof cur.schemaVersion === 'number' ? cur.schemaVersion : 0
   if (v > SCHEMA_VERSION) {
-    throw new Error(`This project was saved by a newer version of the app (schema ${v}, this app reads up to ${SCHEMA_VERSION}).`)
+    throw new Error(
+      `This project was saved by a newer version of the app (schema ${v}, this app reads up to ${SCHEMA_VERSION}).`,
+    )
   }
   while (v < SCHEMA_VERSION) {
     const step = MIGRATIONS[v]

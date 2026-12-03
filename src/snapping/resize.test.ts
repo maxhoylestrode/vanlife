@@ -41,10 +41,23 @@ describe('resizing', () => {
   })
 
   it('rescales extrusion polygons', () => {
-    const it = { ...makeItem('base-cabinet', { x: 0, y: 390, z: 2000 }), kind: 'extrusion' as const, partId: undefined, size: { x: 400, y: 600, z: 400 }, polygon: [[-200, -200], [200, -200], [200, 200], [-200, 200]] as [number, number][] }
+    const it = {
+      ...makeItem('base-cabinet', { x: 0, y: 390, z: 2000 }),
+      kind: 'extrusion' as const,
+      partId: undefined,
+      size: { x: 400, y: 600, z: 400 },
+      polygon: [
+        [-200, -200],
+        [200, -200],
+        [200, 200],
+        [-200, 200],
+      ] as [number, number][],
+    }
     const r = resizeFace(it, 'x+', 300, ctxFor([it], { gridMm: 10, snapToObjects: false }))
     expect(r.polygon).toBeDefined()
-    expect(Math.max(...r.polygon!.map((p) => p[0])) - Math.min(...r.polygon!.map((p) => p[0]))).toBeCloseTo(r.size.x)
+    expect(Math.max(...r.polygon!.map((p) => p[0])) - Math.min(...r.polygon!.map((p) => p[0]))).toBeCloseTo(
+      r.size.x,
+    )
   })
 
   it('refuses to resize locked or angled items', () => {

@@ -21,7 +21,11 @@ export function customPanelAreaM2(item: PlacedItem): number {
 const CUSTOM_THICKNESS = 18
 
 export function bodyMaterialId(item: PlacedItem, cat: Catalog): string {
-  return item.materials.body?.id ?? (item.partId ? cat.parts[item.partId]?.materialSlots[0]?.default : undefined) ?? 'plywood'
+  return (
+    item.materials.body?.id ??
+    (item.partId ? cat.parts[item.partId]?.materialSlots[0]?.default : undefined) ??
+    'plywood'
+  )
 }
 
 export function itemMassKg(item: PlacedItem, cat: Catalog): number {

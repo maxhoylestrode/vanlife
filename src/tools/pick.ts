@@ -60,10 +60,18 @@ export function raycastRoot(
     const p: Vec3 = { x: point.x, y: point.y, z: point.z }
     if (t.itemId) {
       if (opts.ignoreItems?.has(t.itemId)) continue
-      const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0)
-      return { kind: 'hit', itemId: t.itemId, faceNormal: { x: n.x, y: n.y, z: n.z }, hit: { point: p, surface: { kind: 'item', itemId: t.itemId, topFace: n.y > 0.7 } } }
+      const n = h.face
+        ? h.face.normal.clone().transformDirection(h.object.matrixWorld)
+        : new THREE.Vector3(0, 1, 0)
+      return {
+        kind: 'hit',
+        itemId: t.itemId,
+        faceNormal: { x: n.x, y: n.y, z: n.z },
+        hit: { point: p, surface: { kind: 'item', itemId: t.itemId, topFace: n.y > 0.7 } },
+      }
     }
-    if (t.surface === 'arch') return { kind: 'hit', hit: { point: p, surface: { kind: 'arch', side: t.side ?? 'left' } } }
+    if (t.surface === 'arch')
+      return { kind: 'hit', hit: { point: p, surface: { kind: 'arch', side: t.side ?? 'left' } } }
     if (t.surface) return { kind: 'hit', hit: { point: p, surface: { kind: t.surface as 'floor' } } }
   }
   return null
@@ -77,7 +85,11 @@ export function rayInMm(raycaster: THREE.Raycaster, root: THREE.Object3D): { ori
 }
 
 /** Where the ray crosses the plane axis = value (mm), or null if parallel or behind. */
-export function rayPlane(ray: { origin: Vec3; dir: Vec3 }, axis: 'x' | 'y' | 'z', value: number): Vec3 | null {
+export function rayPlane(
+  ray: { origin: Vec3; dir: Vec3 },
+  axis: 'x' | 'y' | 'z',
+  value: number,
+): Vec3 | null {
   const dn = ray.dir[axis]
   if (Math.abs(dn) < 1e-6) return null
   const t = (value - ray.origin[axis]) / dn
@@ -86,7 +98,11 @@ export function rayPlane(ray: { origin: Vec3; dir: Vec3 }, axis: 'x' | 'y' | 'z'
 }
 
 /** Parameter (mm along the axis) of the point on an axis-aligned line closest to the ray. */
-export function closestOnAxis(ray: { origin: Vec3; dir: Vec3 }, through: Vec3, axis: 'x' | 'y' | 'z'): number {
+export function closestOnAxis(
+  ray: { origin: Vec3; dir: Vec3 },
+  through: Vec3,
+  axis: 'x' | 'y' | 'z',
+): number {
   const d1 = ray.dir
   const d2 = { x: 0, y: 0, z: 0, [axis]: 1 } as Vec3
   const w = { x: ray.origin.x - through.x, y: ray.origin.y - through.y, z: ray.origin.z - through.z }

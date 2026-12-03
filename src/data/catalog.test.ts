@@ -16,18 +16,31 @@ describe('catalog data', () => {
   })
   it('every part has finite positive mass and cost at its default size', () => {
     for (const part of Object.values(catalog.parts)) {
-      const vars = itemVars({ size: { x: part.dims.x.default, y: part.dims.y.default, z: part.dims.z.default } })
+      const vars = itemVars({
+        size: { x: part.dims.x.default, y: part.dims.y.default, z: part.dims.z.default },
+      })
       expect(evaluate(part.mass, vars), part.id).toBeGreaterThan(0)
       expect(evaluate(part.cost, vars), part.id).toBeGreaterThan(0)
     }
   })
   it('adding a van needs only JSON', () => {
-    const second = { ...vanJson, id: 'second-van', name: 'Second van', dimensions: { ...vanJson.dimensions, lengthMm: 5000 } }
+    const second = {
+      ...vanJson,
+      id: 'second-van',
+      name: 'Second van',
+      dimensions: { ...vanJson.dimensions, lengthMm: 5000 },
+    }
     const cat = buildCatalog({ a: vanJson, b: second }, {}, [], [])
     expect(Object.keys(cat.vans)).toEqual(['large-panel-van-lwb-high', 'second-van'])
   })
   it('gives readable errors for bad data', () => {
-    const bad = { ...vanJson, profile: [[870, 0], [0, 0]] }
+    const bad = {
+      ...vanJson,
+      profile: [
+        [870, 0],
+        [0, 0],
+      ],
+    }
     const res = vanSchema.safeParse(bad)
     expect(res.success).toBe(false)
     expect(describeError(res.error, 'Van file x.json')).toMatch(/profile/)

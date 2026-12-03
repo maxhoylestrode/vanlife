@@ -72,7 +72,10 @@ export function deleteFromLibrary(id: string): void {
   } catch {
     /* ignore */
   }
-  writeJSON(LIBRARY_KEY, listLibrary().filter((e) => e.id !== id))
+  writeJSON(
+    LIBRARY_KEY,
+    listLibrary().filter((e) => e.id !== id),
+  )
 }
 
 /** Autosave the current project (debounced) and keep the library entry fresh. */
@@ -108,4 +111,9 @@ export function downloadText(filename: string, text: string, mime = 'text/plain'
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export const safeFilename = (s: string) => s.trim().replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'project'
+export const safeFilename = (s: string) =>
+  s
+    .trim()
+    .replace(/[^a-z0-9-_]+/gi, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase() || 'project'

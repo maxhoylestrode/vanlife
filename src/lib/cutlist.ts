@@ -42,7 +42,15 @@ export const KERF_MM = 3
 
 /** Panels for a placed item, from the part's cutList formulas or a default carcass for custom boxes. */
 export function itemPanels(item: PlacedItem, cat: Catalog, label: string): Panel[] {
-  const mk = (name: string, qty: number, a: number, b: number, t: number, sheetId: string, note?: string): Panel => ({
+  const mk = (
+    name: string,
+    qty: number,
+    a: number,
+    b: number,
+    t: number,
+    sheetId: string,
+    note?: string,
+  ): Panel => ({
     itemId: item.id,
     itemLabel: label,
     name,
@@ -60,7 +68,9 @@ export function itemPanels(item: PlacedItem, cat: Catalog, label: string): Panel
     return part.cutList
       .map((c) => {
         const qty = Math.round(evaluate(c.qty, vars))
-        return qty > 0 ? mk(c.name, qty, evaluate(c.length, vars), evaluate(c.width, vars), c.thicknessMm, c.sheetId) : null
+        return qty > 0
+          ? mk(c.name, qty, evaluate(c.length, vars), evaluate(c.width, vars), c.thicknessMm, c.sheetId)
+          : null
       })
       .filter((p): p is Panel => p !== null)
   }
@@ -69,7 +79,9 @@ export function itemPanels(item: PlacedItem, cat: Catalog, label: string): Panel
   const t = 18
   if (item.kind === 'extrusion' && item.polygon) {
     const b = polygonBounds(item.polygon)
-    const out: Panel[] = [mk('Top and bottom (bounding rectangle)', 2, b.w, b.d, t, sheetId, 'polygon footprint, cut to shape')]
+    const out: Panel[] = [
+      mk('Top and bottom (bounding rectangle)', 2, b.w, b.d, t, sheetId, 'polygon footprint, cut to shape'),
+    ]
     item.polygon.forEach(([x1, z1], i) => {
       const [x2, z2] = item.polygon![(i + 1) % item.polygon!.length] as [number, number]
       out.push(mk(`Side ${i + 1}`, 1, Math.hypot(x2 - x1, z2 - z1), h - 2 * t, t, sheetId))
@@ -109,7 +121,13 @@ export function splitOversize(panels: Panel[], sheet: SheetDef): { panels: Panel
     const l = p.length / nL
     const w = p.width / nW
     splits += p.qty * (nL * nW - 1)
-    out.push({ ...p, length: Math.round(l), width: Math.round(w), qty: p.qty * nL * nW, note: `split into ${nL * nW} pieces` })
+    out.push({
+      ...p,
+      length: Math.round(l),
+      width: Math.round(w),
+      qty: p.qty * nL * nW,
+      note: `split into ${nL * nW} pieces`,
+    })
   }
   return { panels: out, splits }
 }
@@ -160,7 +178,11 @@ export function packShelf(
   return sheets
 }
 
-export function buildCutList(items: PlacedItem[], cat: Catalog, labelOf: (it: PlacedItem) => string): SheetPlan[] {
+export function buildCutList(
+  items: PlacedItem[],
+  cat: Catalog,
+  labelOf: (it: PlacedItem) => string,
+): SheetPlan[] {
   const bySheet = new Map<string, Panel[]>()
   for (const it of items) {
     if (it.hidden) continue
@@ -176,7 +198,11 @@ export function buildCutList(items: PlacedItem[], cat: Catalog, labelOf: (it: Pl
     const expanded = panels.flatMap((p) =>
       Array.from({ length: p.qty }, () => ({ w: p.length, h: p.width, label: `${p.itemLabel}: ${p.name}` })),
     )
-    const packed = packShelf(expanded, Math.max(sheet.widthMm, sheet.heightMm), Math.min(sheet.widthMm, sheet.heightMm))
+    const packed = packShelf(
+      expanded,
+      Math.max(sheet.widthMm, sheet.heightMm),
+      Math.min(sheet.widthMm, sheet.heightMm),
+    )
     const used = expanded.reduce((a, p) => a + p.w * p.h, 0)
     const bought = packed.length * sheet.widthMm * sheet.heightMm
     plans.push({ sheet, panels, sheets: packed, utilisation: bought ? used / bought : 0, splitCount: splits })
@@ -185,13 +211,28 @@ export function buildCutList(items: PlacedItem[], cat: Catalog, labelOf: (it: Pl
 }
 
 export function cutListCsv(plans: SheetPlan[]): string {
-  const rows: string[][] = [['Sheet material', 'Item', 'Part', 'Length mm', 'Width mm', 'Thickness mm', 'Qty', 'Note']]
+  const rows: string[][] = [
+    ['Sheet material', 'Item', 'Part', 'Length mm', 'Width mm', 'Thickness mm', 'Qty', 'Note'],
+  ]
   for (const plan of plans)
     for (const p of plan.panels)
-      rows.push([plan.sheet.name, p.itemLabel, p.name, String(p.length), String(p.width), String(p.thicknessMm), String(p.qty), p.note ?? ''])
+      rows.push([
+        plan.sheet.name,
+        p.itemLabel,
+        p.name,
+        String(p.length),
+        String(p.width),
+        String(p.thicknessMm),
+        String(p.qty),
+        p.note ?? '',
+      ])
   return toCsv(rows)
 }
 
 export function toCsv(rows: string[][]): string {
-  return rows.map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(',')).join('\n') + '\n'
+  return (
+    rows
+      .map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(','))
+      .join('\n') + '\n'
+  )
 }

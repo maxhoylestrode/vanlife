@@ -1,49 +1,26 @@
 {
   "kind": "cutout",
-  "tags": [
-    "vent",
-    "cutout"
-  ],
+  "tags": ["vent", "cutout"],
   "snapPoints": [
     {
       "name": "top",
-      "at": [
-        0,
-        0.5,
-        0
-      ]
+      "at": [0, 0.5, 0]
     },
     {
       "name": "front",
-      "at": [
-        0,
-        0,
-        0.5
-      ]
+      "at": [0, 0, 0.5]
     },
     {
       "name": "back",
-      "at": [
-        0,
-        0,
-        -0.5
-      ]
+      "at": [0, 0, -0.5]
     },
     {
       "name": "left",
-      "at": [
-        -0.5,
-        0,
-        0
-      ]
+      "at": [-0.5, 0, 0]
     },
     {
       "name": "right",
-      "at": [
-        0.5,
-        0,
-        0
-      ]
+      "at": [0.5, 0, 0]
     }
   ],
   "clearances": [],

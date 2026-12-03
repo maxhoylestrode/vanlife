@@ -63,7 +63,10 @@ function permute(g: THREE.BufferGeometry, u: Axis, v: Axis, w: Axis): THREE.Buff
 const FACE_AXES: Record<Axis, [Axis, Axis]> = { x: ['z', 'y'], y: ['x', 'z'], z: ['x', 'y'] }
 
 /** A slab of size w x h x d with rectangular holes cut straight through along the face's axis. */
-export function slabWithCutouts(size: { x: number; y: number; z: number }, cutouts: Cutout[]): THREE.BufferGeometry {
+export function slabWithCutouts(
+  size: { x: number; y: number; z: number },
+  cutouts: Cutout[],
+): THREE.BufferGeometry {
   const face = (cutouts[0] as Cutout).face as Face
   const axis = face[0] as Axis
   const [uAxis, vAxis] = FACE_AXES[axis]

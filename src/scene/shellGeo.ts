@@ -7,7 +7,14 @@ import { archBoxes, sideDoorZone, splitProfile } from '@/lib/shell'
 // BackSide, so from outside the near walls vanish (a free cutaway) and from inside every wall shows.
 // Node names match docs/van-shell-spec.md so a modelled glTF can replace this with no code change.
 
-export const SHELL_NODES = ['floor', 'wall_left', 'wall_right', 'roof', 'bulkhead', 'rear_doors'] as const satisfies readonly SurfaceId[]
+export const SHELL_NODES = [
+  'floor',
+  'wall_left',
+  'wall_right',
+  'roof',
+  'bulkhead',
+  'rear_doors',
+] as const satisfies readonly SurfaceId[]
 
 interface Builder {
   pos: number[]
@@ -22,7 +29,9 @@ function quad(b: Builder, p: [number, number, number][], uvs: [number, number][]
   for (const q of p) b.pos.push(...q)
   for (const u of uvs) b.uv.push(...u)
   const v = p.map((q) => new THREE.Vector3(...q))
-  const n = new THREE.Vector3().subVectors(v[1] as THREE.Vector3, v[0] as THREE.Vector3).cross(new THREE.Vector3().subVectors(v[2] as THREE.Vector3, v[0] as THREE.Vector3))
+  const n = new THREE.Vector3()
+    .subVectors(v[1] as THREE.Vector3, v[0] as THREE.Vector3)
+    .cross(new THREE.Vector3().subVectors(v[2] as THREE.Vector3, v[0] as THREE.Vector3))
   if (n.dot(outward) >= 0) b.idx.push(base, base + 1, base + 2, base, base + 2, base + 3)
   else b.idx.push(base, base + 2, base + 1, base, base + 3, base + 2)
 }
@@ -67,7 +76,10 @@ function sideStrips(b: Builder, pts: [number, number][], side: 1 | -1, L: number
 function crossSection(van: VanModel, z: number, outwardZ: 1 | -1): THREE.BufferGeometry {
   const ring: [number, number][] = [
     ...van.profile.map(([x, y]) => [x, y] as [number, number]),
-    ...[...van.profile].reverse().slice(1).map(([x, y]) => [-x, y] as [number, number]),
+    ...[...van.profile]
+      .reverse()
+      .slice(1)
+      .map(([x, y]) => [-x, y] as [number, number]),
   ]
   const shape = new THREE.Shape(ring.map(([x, y]) => new THREE.Vector2(x, y)))
   const g = new THREE.ShapeGeometry(shape)
@@ -109,7 +121,22 @@ export function buildShellGeometries(van: VanModel): ShellGeometries {
 
   const floor = newBuilder()
   const xf = (van.profile[0] as [number, number])[0]
-  quad(floor, [[-xf, 0, 0], [xf, 0, 0], [xf, 0, L], [-xf, 0, L]], [[-xf / 1000, 0], [xf / 1000, 0], [xf / 1000, L / 1000], [-xf / 1000, L / 1000]], new THREE.Vector3(0, -1, 0))
+  quad(
+    floor,
+    [
+      [-xf, 0, 0],
+      [xf, 0, 0],
+      [xf, 0, L],
+      [-xf, 0, L],
+    ],
+    [
+      [-xf / 1000, 0],
+      [xf / 1000, 0],
+      [xf / 1000, L / 1000],
+      [-xf / 1000, L / 1000],
+    ],
+    new THREE.Vector3(0, -1, 0),
+  )
 
   const left = newBuilder()
   sideStrips(left, wall, 1, L)
@@ -120,8 +147,16 @@ export function buildShellGeometries(van: VanModel): ShellGeometries {
   sideStrips(roofB, roof, -1, L)
 
   const arches = archBoxes(van).map((a) => {
-    const size = new THREE.Vector3(a.box.max.x - a.box.min.x, a.box.max.y - a.box.min.y, a.box.max.z - a.box.min.z)
-    const centre = new THREE.Vector3((a.box.min.x + a.box.max.x) / 2, (a.box.min.y + a.box.max.y) / 2, (a.box.min.z + a.box.max.z) / 2)
+    const size = new THREE.Vector3(
+      a.box.max.x - a.box.min.x,
+      a.box.max.y - a.box.min.y,
+      a.box.max.z - a.box.min.z,
+    )
+    const centre = new THREE.Vector3(
+      (a.box.min.x + a.box.max.x) / 2,
+      (a.box.min.y + a.box.max.y) / 2,
+      (a.box.min.z + a.box.max.z) / 2,
+    )
     return { side: a.side, geometry: new THREE.BoxGeometry(size.x, size.y, size.z), centre }
   })
 
@@ -141,7 +176,11 @@ export function buildShellGeometries(van: VanModel): ShellGeometries {
         g.rotateZ(Math.atan2(dy, dx) - Math.PI / 2)
         const outX = side * dy
         const outY = -side * dx
-        g.translate((side * (x0 + x1)) / 2 - (outX * r.depthMm) / 2, (y0 + y1) / 2 - (outY * r.depthMm) / 2, r.z)
+        g.translate(
+          (side * (x0 + x1)) / 2 - (outX * r.depthMm) / 2,
+          (y0 + y1) / 2 - (outY * r.depthMm) / 2,
+          r.z,
+        )
         ribParts.push(g)
       }
     }

@@ -31,7 +31,11 @@ const ItemView = memo(function ItemView({ id }: { id: string }) {
   const accent = useUI((s) => s.settings.brandAccent)
   if (!item || item.hidden) return null
   return (
-    <group position={[item.position.x, item.position.y, item.position.z]} rotation={[0, deg2rad(item.yaw), 0]} userData={{ itemId: id }}>
+    <group
+      position={[item.position.x, item.position.y, item.position.z]}
+      rotation={[0, deg2rad(item.yaw), 0]}
+      userData={{ itemId: id }}
+    >
       <ItemBody item={item} />
       {selected && <Outline item={item} color={accent} onTop />}
       {hovered && !selected && <Outline item={item} color="#ffffff" onTop={false} />}
@@ -63,11 +67,20 @@ export function Ghost() {
   if (!ghost || tool !== 'place') return null
   const { item, valid } = ghost
   return (
-    <group position={[item.position.x, item.position.y, item.position.z]} rotation={[0, deg2rad(item.yaw), 0]} userData={{ ignorePick: true }}>
+    <group
+      position={[item.position.x, item.position.y, item.position.z]}
+      rotation={[0, deg2rad(item.yaw), 0]}
+      userData={{ ignorePick: true }}
+    >
       <ItemBody item={item} />
       <mesh raycast={noRaycast} renderOrder={15}>
         <boxGeometry args={[item.size.x + 6, item.size.y + 6, item.size.z + 6]} />
-        <meshBasicMaterial color={valid ? '#22c55e' : '#ef4444'} transparent opacity={0.28} depthWrite={false} />
+        <meshBasicMaterial
+          color={valid ? '#22c55e' : '#ef4444'}
+          transparent
+          opacity={0.28}
+          depthWrite={false}
+        />
       </mesh>
     </group>
   )

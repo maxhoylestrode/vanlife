@@ -6,7 +6,15 @@ import { itemDisplayName } from './bom'
 
 describe('shelf packing', () => {
   it('fits several pieces on one sheet', () => {
-    const sheets = packShelf([{ w: 1200, h: 600, label: 'a' }, { w: 1200, h: 600, label: 'b' }, { w: 600, h: 600, label: 'c' }], 2440, 1220)
+    const sheets = packShelf(
+      [
+        { w: 1200, h: 600, label: 'a' },
+        { w: 1200, h: 600, label: 'b' },
+        { w: 600, h: 600, label: 'c' },
+      ],
+      2440,
+      1220,
+    )
     expect(sheets).toHaveLength(1)
   })
   it('opens a second sheet when needed', () => {
@@ -14,7 +22,11 @@ describe('shelf packing', () => {
     expect(packShelf(big, 2440, 1220)).toHaveLength(3)
   })
   it('never overlaps or leaves the sheet', () => {
-    const pieces = Array.from({ length: 40 }, (_, i) => ({ w: 300 + ((i * 37) % 500), h: 200 + ((i * 53) % 400), label: String(i) }))
+    const pieces = Array.from({ length: 40 }, (_, i) => ({
+      w: 300 + ((i * 37) % 500),
+      h: 200 + ((i * 53) % 400),
+      label: String(i),
+    }))
     const sheets = packShelf(pieces, 2440, 1220)
     for (const s of sheets) {
       for (const p of s.pieces) {
@@ -33,7 +45,16 @@ describe('shelf packing', () => {
   })
   it('splits panels larger than a sheet', () => {
     const sheet = catalog.sheets['ply-18']!
-    const panel: Panel = { itemId: 'x', itemLabel: 'Big', name: 'Deck', length: 3000, width: 1500, thicknessMm: 18, qty: 1, sheetId: 'ply-18' }
+    const panel: Panel = {
+      itemId: 'x',
+      itemLabel: 'Big',
+      name: 'Deck',
+      length: 3000,
+      width: 1500,
+      thicknessMm: 18,
+      qty: 1,
+      sheetId: 'ply-18',
+    }
     const { panels, splits } = splitOversize([panel], sheet)
     expect(splits).toBeGreaterThan(0)
     for (const p of panels) {
@@ -56,7 +77,13 @@ describe('cut list from items', () => {
     expect(cutListCsv(plans)).toContain('Side panels')
   })
   it('makes panels for custom boxes', () => {
-    const box = { ...makeItem('base-cabinet', { x: 0, y: 0, z: 0 }), kind: 'box' as const, partId: undefined, materials: { body: { id: 'plywood' } }, size: { x: 800, y: 400, z: 600 } }
+    const box = {
+      ...makeItem('base-cabinet', { x: 0, y: 0, z: 0 }),
+      kind: 'box' as const,
+      partId: undefined,
+      materials: { body: { id: 'plywood' } },
+      size: { x: 800, y: 400, z: 600 },
+    }
     const plans = buildCutList([box], catalog, () => 'Box')
     expect(plans[0]!.panels.length).toBe(3)
   })

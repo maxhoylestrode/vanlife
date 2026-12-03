@@ -19,21 +19,31 @@ describe('mass, cost and BOM', () => {
     expect(lines[0]!.cost).toBeCloseTo(lines[0]!.unitCost * 2)
   })
   it('totals match the sum of the lines', () => {
-    const p = projectWith([makeItem('base-cabinet', { x: 0, y: 390, z: 250 }), makeItem('leisure-battery', { x: 0, y: 100, z: 900 })])
+    const p = projectWith([
+      makeItem('base-cabinet', { x: 0, y: 390, z: 250 }),
+      makeItem('leisure-battery', { x: 0, y: 100, z: 900 }),
+    ])
     const lines = buildBom(p, catalog)
     const t = projectTotals(p, catalog)
     expect(t.cost).toBeCloseTo(lines.reduce((a, l) => a + l.cost, 0))
     expect(t.massKg).toBeCloseTo(lines.reduce((a, l) => a + l.massKg, 0))
   })
   it('adds surface finishes by area', () => {
-    const p = setSurfaceLayer(projectWith([]), 'floor', { id: 'a', kind: 'flooring', materialId: 'vinyl', thicknessMm: 6 })
+    const p = setSurfaceLayer(projectWith([]), 'floor', {
+      id: 'a',
+      kind: 'flooring',
+      materialId: 'vinyl',
+      thicknessMm: 6,
+    })
     const l = surfaceLines(p, catalog)
     expect(l).toHaveLength(1)
     expect(l[0]!.areaM2).toBeGreaterThan(7)
     expect(l[0]!.cost).toBeGreaterThan(100)
   })
   it('exports quoted CSV', () => {
-    const p = projectWith([{ ...makeItem('base-cabinet', { x: 0, y: 390, z: 250 }), label: 'Galley, left "unit"' }])
+    const p = projectWith([
+      { ...makeItem('base-cabinet', { x: 0, y: 390, z: 250 }), label: 'Galley, left "unit"' },
+    ])
     const csv = bomCsv(buildBom(p, catalog))
     expect(csv).toContain('"Galley, left ""unit"""')
     expect(csv.split('\n')[0]).toContain('Category')

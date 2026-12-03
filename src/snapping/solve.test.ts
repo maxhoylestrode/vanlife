@@ -7,7 +7,11 @@ import { halfWidthMin } from '@/lib/shell'
 
 const floorHit = (x: number, z: number): Hit => ({ point: { x, y: 0, z }, surface: { kind: 'floor' } })
 
-function place(partId: string, hit: Hit, opts: { items?: ReturnType<typeof makeItem>[]; grid?: number; manualYaw?: number; snap?: boolean } = {}) {
+function place(
+  partId: string,
+  hit: Hit,
+  opts: { items?: ReturnType<typeof makeItem>[]; grid?: number; manualYaw?: number; snap?: boolean } = {},
+) {
   const part = catalog.parts[partId]!
   return solvePlacement({
     mount: part.mount,
@@ -70,11 +74,19 @@ describe('placement snapping', () => {
   it('only mounts a tap on a sink unit', () => {
     const sink = makeItem('sink-unit', { x: 0, y: 430, z: 2800 })
     const cab = makeItem('base-cabinet', { x: 0, y: 390, z: 2800 })
-    const onSink = place('tap', { point: { x: 0, y: 860, z: 2800 }, surface: { kind: 'item', itemId: sink.id, topFace: true } }, { items: [sink] })
+    const onSink = place(
+      'tap',
+      { point: { x: 0, y: 860, z: 2800 }, surface: { kind: 'item', itemId: sink.id, topFace: true } },
+      { items: [sink] },
+    )
     expect(onSink.valid).toBe(true)
     expect(onSink.parentId).toBe(sink.id)
     expect(onSink.position.y - onSink.extents.y / 2).toBeCloseTo(itemAABB(sink).max.y)
-    const onCab = place('tap', { point: { x: 0, y: 780, z: 2800 }, surface: { kind: 'item', itemId: cab.id, topFace: true } }, { items: [cab] })
+    const onCab = place(
+      'tap',
+      { point: { x: 0, y: 780, z: 2800 }, surface: { kind: 'item', itemId: cab.id, topFace: true } },
+      { items: [cab] },
+    )
     expect(onCab.valid).toBe(false)
     expect(onCab.reason).toMatch(/sink/)
     const onFloor = place('tap', floorHit(0, 2000))
@@ -82,7 +94,11 @@ describe('placement snapping', () => {
   })
 
   it('snaps to the grid when no object is near', () => {
-    const q = place('shelf', { point: { x: -873, y: 1000, z: 1234 }, surface: { kind: 'wall_left' } }, { grid: 50 })
+    const q = place(
+      'shelf',
+      { point: { x: -873, y: 1000, z: 1234 }, surface: { kind: 'wall_left' } },
+      { grid: 50 },
+    )
     expect(Math.abs((q.position.z - q.extents.z / 2) % 50)).toSatisfy((v: number) => v < 0.01 || v > 49.99)
   })
 
@@ -92,7 +108,10 @@ describe('placement snapping', () => {
   })
 
   it('snaps the top of an item onto a wheel arch', () => {
-    const p = place('battery-placeholder' in catalog.parts ? 'x' : 'leisure-battery', { point: { x: -800, y: 380, z: 1600 }, surface: { kind: 'arch', side: 'left' } })
+    const p = place('battery-placeholder' in catalog.parts ? 'x' : 'leisure-battery', {
+      point: { x: -800, y: 380, z: 1600 },
+      surface: { kind: 'arch', side: 'left' },
+    })
     expect(p.position.y - p.extents.y / 2).toBeCloseTo(380)
   })
 

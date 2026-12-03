@@ -24,7 +24,13 @@ function textureUrl(def: MaterialDef, kind: MapKind, quality: TextureQuality): s
   return `${import.meta.env.BASE_URL}textures/${id}/${kind}.jpg`
 }
 
-function getTexture(def: MaterialDef, kind: MapKind, quality: TextureQuality, repeat: number, onLoad: () => void): THREE.Texture {
+function getTexture(
+  def: MaterialDef,
+  kind: MapKind,
+  quality: TextureQuality,
+  repeat: number,
+  onLoad: () => void,
+): THREE.Texture {
   const url = textureUrl(def, kind, quality)
   const key = `${url}@${repeat.toFixed(4)}`
   const cached = texCache.get(key)
@@ -46,7 +52,11 @@ function getTexture(def: MaterialDef, kind: MapKind, quality: TextureQuality, re
   return tex
 }
 
-export function getMaterial(ref: MaterialRef | undefined, quality: TextureQuality = '1k', side: THREE.Side = THREE.FrontSide): THREE.MeshStandardMaterial {
+export function getMaterial(
+  ref: MaterialRef | undefined,
+  quality: TextureQuality = '1k',
+  side: THREE.Side = THREE.FrontSide,
+): THREE.MeshStandardMaterial {
   const def = ref ? catalog.materials[ref.id] : undefined
   const fallback = catalog.materials['plywood'] as MaterialDef
   const d = def ?? fallback
@@ -85,7 +95,10 @@ export function disposeMaterialCaches() {
 
 const plain = new Map<string, THREE.MeshStandardMaterial>()
 /** Untextured utility material (hardware, glass, appliances). */
-export function plainMaterial(color: string, opts: { roughness?: number; metalness?: number; opacity?: number; emissive?: string } = {}) {
+export function plainMaterial(
+  color: string,
+  opts: { roughness?: number; metalness?: number; opacity?: number; emissive?: string } = {},
+) {
   const key = JSON.stringify([color, opts])
   let m = plain.get(key)
   if (!m) {

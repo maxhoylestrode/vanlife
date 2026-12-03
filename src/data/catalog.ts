@@ -7,7 +7,11 @@ import sheetsJson from './sheets.json'
 const vanFiles = import.meta.glob('./vans/*.json', { eager: true, import: 'default' })
 const partFiles = import.meta.glob('./parts/*.json', { eager: true, import: 'default' })
 
-function load<T extends { id: string }>(files: Record<string, unknown>, schema: { parse(v: unknown): T }, kind: string) {
+function load<T extends { id: string }>(
+  files: Record<string, unknown>,
+  schema: { parse(v: unknown): T },
+  kind: string,
+) {
   const out: Record<string, T> = {}
   for (const [path, raw] of Object.entries(files)) {
     try {
@@ -15,7 +19,7 @@ function load<T extends { id: string }>(files: Record<string, unknown>, schema: 
       if (out[parsed.id]) throw new Error(`duplicate id "${parsed.id}"`)
       out[parsed.id] = parsed
     } catch (e) {
-      throw new Error(describeError(e, `${kind} file ${path}`))
+      throw new Error(describeError(e, `${kind} file ${path}`), { cause: e })
     }
   }
   return out
@@ -35,7 +39,7 @@ export function buildCatalog(
       const p = materialSchema.parse(m)
       materials[p.id] = p
     } catch (e) {
-      throw new Error(describeError(e, 'Material'))
+      throw new Error(describeError(e, 'Material'), { cause: e })
     }
   }
   const sheets: Record<string, SheetDef> = {}
@@ -44,13 +48,14 @@ export function buildCatalog(
       const p = sheetSchema.parse(s)
       sheets[p.id] = p
     } catch (e) {
-      throw new Error(describeError(e, 'Sheet'))
+      throw new Error(describeError(e, 'Sheet'), { cause: e })
     }
   }
   // Cross-references: every material and sheet a part names must exist.
   for (const part of Object.values(parts)) {
     for (const slot of part.materialSlots) {
-      if (!materials[slot.default]) throw new Error(`Part "${part.id}" slot "${slot.slot}" uses unknown material "${slot.default}"`)
+      if (!materials[slot.default])
+        throw new Error(`Part "${part.id}" slot "${slot.slot}" uses unknown material "${slot.default}"`)
     }
     for (const c of part.cutList ?? []) {
       if (!sheets[c.sheetId]) throw new Error(`Part "${part.id}" cut list uses unknown sheet "${c.sheetId}"`)

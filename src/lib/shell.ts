@@ -39,7 +39,8 @@ export function ceilingYAt(van: VanModel, x: number): number {
   const p = van.profile
   // Index of the widest point; the roof is everything after it.
   let widest = 0
-  for (let i = 0; i < p.length; i++) if ((p[i] as [number, number])[0] > (p[widest] as [number, number])[0]) widest = i
+  for (let i = 0; i < p.length; i++)
+    if ((p[i] as [number, number])[0] > (p[widest] as [number, number])[0]) widest = i
   const wPt = p[widest] as [number, number]
   if (ax > wPt[0]) return 0
   for (let i = widest + 1; i < p.length; i++) {
@@ -55,7 +56,10 @@ export function ceilingYAt(van: VanModel, x: number): number {
 
 /** Lowest roof height over the lateral band [x0, x1] (roof is lowest toward the walls). */
 export function ceilingYMin(van: VanModel, x0: number, x1: number): number {
-  return Math.min(ceilingYAt(van, Math.max(Math.abs(x0), Math.abs(x1))), ceilingYAt(van, Math.min(Math.abs(x0), Math.abs(x1))))
+  return Math.min(
+    ceilingYAt(van, Math.max(Math.abs(x0), Math.abs(x1))),
+    ceilingYAt(van, Math.min(Math.abs(x0), Math.abs(x1))),
+  )
 }
 
 /** +1 for the vehicle's left (x > 0), -1 for the right. See the axis convention in types.ts. */
@@ -164,7 +168,13 @@ export function checkInsideShell(van: VanModel, b: AABB): ShellCheck {
   const halfNeeded = Math.max(Math.abs(b.min.x), Math.abs(b.max.x))
   const available = halfWidthMin(van, Math.max(0, b.min.y), Math.min(interiorHeight(van), b.max.y))
   let depth = Math.max(0, halfNeeded - available)
-  depth = Math.max(depth, b.max.y - interiorHeight(van), -b.min.y, b.max.z - van.dimensions.lengthMm, -b.min.z)
+  depth = Math.max(
+    depth,
+    b.max.y - interiorHeight(van),
+    -b.min.y,
+    b.max.z - van.dimensions.lengthMm,
+    -b.min.z,
+  )
   return { inside: depth <= 1, depth: Math.max(0, depth) }
 }
 

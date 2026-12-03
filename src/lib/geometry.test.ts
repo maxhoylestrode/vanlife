@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { aabbOverlap, faceZone, itemAABB, itemExtents, localisePolygon, mirrorItem, pointInPolygon, polygonArea, rotateXZ, worldPolygon } from './geometry'
+import {
+  aabbOverlap,
+  faceZone,
+  itemAABB,
+  itemExtents,
+  localisePolygon,
+  mirrorItem,
+  pointInPolygon,
+  polygonArea,
+  rotateXZ,
+  worldPolygon,
+} from './geometry'
 import { makeItem } from '@/test/helpers'
 
 describe('geometry', () => {
@@ -28,14 +39,28 @@ describe('geometry', () => {
     expect([z.min.z, z.max.z]).toEqual([10, 15])
   })
   it('mirrors position, yaw and polygon', () => {
-    const it = { ...makeItem('base-cabinet', { x: 400, y: 390, z: 250 }, 90), polygon: [[-1, -2], [3, 4]] as [number, number][] }
+    const it = {
+      ...makeItem('base-cabinet', { x: 400, y: 390, z: 250 }, 90),
+      polygon: [
+        [-1, -2],
+        [3, 4],
+      ] as [number, number][],
+    }
     const m = mirrorItem(it)
     expect(m.position.x).toBe(-400)
     expect(m.yaw).toBe(270)
-    expect(m.polygon).toEqual([[1, -2], [-3, 4]])
+    expect(m.polygon).toEqual([
+      [1, -2],
+      [-3, 4],
+    ])
   })
   it('handles polygons', () => {
-    const sq: [number, number][] = [[0, 0], [100, 0], [100, 200], [0, 200]]
+    const sq: [number, number][] = [
+      [0, 0],
+      [100, 0],
+      [100, 200],
+      [0, 200],
+    ]
     expect(polygonArea(sq)).toBe(20000)
     expect(pointInPolygon([50, 50], sq)).toBe(true)
     expect(pointInPolygon([150, 50], sq)).toBe(false)

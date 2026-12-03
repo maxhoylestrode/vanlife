@@ -3,16 +3,7 @@ import { itemAABB } from '@/lib/geometry'
 import { archBoxes, ceilingYMin, wallTargets } from '@/lib/shell'
 
 export type TargetKind =
-  | 'wall'
-  | 'rib'
-  | 'arch'
-  | 'floor'
-  | 'roof'
-  | 'bulkhead'
-  | 'door'
-  | 'item'
-  | 'centre'
-  | 'grid'
+  'wall' | 'rib' | 'arch' | 'floor' | 'roof' | 'bulkhead' | 'door' | 'item' | 'centre' | 'grid'
 
 export interface SnapSettings {
   /** Grid step in mm, 0 = off. */
@@ -25,7 +16,12 @@ export interface SnapSettings {
   thresholdMm: number
 }
 
-export const DEFAULT_SNAP: SnapSettings = { gridMm: 10, angleStepDeg: 90, snapToObjects: true, thresholdMm: 40 }
+export const DEFAULT_SNAP: SnapSettings = {
+  gridMm: 10,
+  angleStepDeg: 90,
+  snapToObjects: true,
+  thresholdMm: 40,
+}
 
 /**
  * A snap target on one axis. `align` says which feature of the moving box lines up with `pos`:
@@ -53,7 +49,8 @@ function overlapsBand(a0: number, a1: number, b0: number, b1: number, margin = N
   return a1 > b0 - margin && a0 < b1 + margin
 }
 
-const other = (axis: Axis): [Axis, Axis] => (axis === 'x' ? ['y', 'z'] : axis === 'y' ? ['x', 'z'] : ['x', 'y'])
+const other = (axis: Axis): [Axis, Axis] =>
+  axis === 'x' ? ['y', 'z'] : axis === 'y' ? ['x', 'z'] : ['x', 'y']
 
 /** Targets for one axis given the box we are trying to place (centre already guessed). */
 export function axisTargets(axis: Axis, box: AABB, ctx: SnapContext, only?: PlacedItem[]): Target[] {
@@ -98,7 +95,11 @@ export function axisTargets(axis: Axis, box: AABB, ctx: SnapContext, only?: Plac
   for (const it of pool) {
     if (ctx.ignoreIds.has(it.id) || it.hidden) continue
     const b = itemAABB(it)
-    if (!overlapsBand(box.min[a1], box.max[a1], b.min[a1], b.max[a1]) || !overlapsBand(box.min[a2], box.max[a2], b.min[a2], b.max[a2])) continue
+    if (
+      !overlapsBand(box.min[a1], box.max[a1], b.min[a1], b.max[a1]) ||
+      !overlapsBand(box.min[a2], box.max[a2], b.min[a2], b.max[a2])
+    )
+      continue
     out.push({ pos: b.min[axis], align: 'both', kind: 'item', sourceId: it.id })
     out.push({ pos: b.max[axis], align: 'both', kind: 'item', sourceId: it.id })
     out.push({ pos: (b.min[axis] + b.max[axis]) / 2, align: 'centre', kind: 'item', sourceId: it.id })
@@ -135,7 +136,8 @@ export function bestSnap(c: number, half: number, targets: Target[], threshold: 
     if (
       !best ||
       Math.abs(delta) < Math.abs(best.delta) - 0.01 ||
-      (Math.abs(Math.abs(delta) - Math.abs(best.delta)) <= 0.01 && PRIORITY[t.kind] < PRIORITY[best.target.kind])
+      (Math.abs(Math.abs(delta) - Math.abs(best.delta)) <= 0.01 &&
+        PRIORITY[t.kind] < PRIORITY[best.target.kind])
     ) {
       best = { delta, target: t, feature }
     }

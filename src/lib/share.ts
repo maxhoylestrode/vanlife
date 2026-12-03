@@ -18,6 +18,9 @@ export function decodeProject(fragment: string): Project {
   return migrateProject(JSON.parse(json))
 }
 
-export function shareUrl(p: Project, base = typeof location !== 'undefined' ? location.origin + location.pathname : ''): string {
+export function shareUrl(
+  p: Project,
+  base = typeof location !== 'undefined' ? location.origin + location.pathname : '',
+): string {
   return `${base}#share=${encodeProject(p)}`
 }

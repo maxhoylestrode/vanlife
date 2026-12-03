@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { archBoxes, ceilingYAt, ceilingYMin, checkInsideShell, halfWidthAt, halfWidthMin, surfaceAreasM2 } from './shell'
+import {
+  archBoxes,
+  ceilingYAt,
+  ceilingYMin,
+  checkInsideShell,
+  halfWidthAt,
+  halfWidthMin,
+  surfaceAreasM2,
+} from './shell'
 import { van } from '@/test/helpers'
 
 describe('van shell maths', () => {
@@ -23,9 +31,15 @@ describe('van shell maths', () => {
     expect(left.box.max.x - left.box.min.x).toBeCloseTo(218)
   })
   it('flags boxes that poke out', () => {
-    expect(checkInsideShell(van, { min: { x: -400, y: 0, z: 100 }, max: { x: 400, y: 800, z: 600 } }).inside).toBe(true)
-    expect(checkInsideShell(van, { min: { x: -900, y: 0, z: 100 }, max: { x: 400, y: 800, z: 600 } }).inside).toBe(false)
-    expect(checkInsideShell(van, { min: { x: -100, y: 0, z: 100 }, max: { x: 100, y: 2100, z: 600 } }).inside).toBe(false)
+    expect(
+      checkInsideShell(van, { min: { x: -400, y: 0, z: 100 }, max: { x: 400, y: 800, z: 600 } }).inside,
+    ).toBe(true)
+    expect(
+      checkInsideShell(van, { min: { x: -900, y: 0, z: 100 }, max: { x: 400, y: 800, z: 600 } }).inside,
+    ).toBe(false)
+    expect(
+      checkInsideShell(van, { min: { x: -100, y: 0, z: 100 }, max: { x: 100, y: 2100, z: 600 } }).inside,
+    ).toBe(false)
   })
   it('computes surface areas in a sane range', () => {
     const a = surfaceAreasM2(van)

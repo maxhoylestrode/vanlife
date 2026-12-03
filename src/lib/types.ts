@@ -52,13 +52,7 @@ export interface MaterialRef {
 
 // -------------------------------------------------------------------- parts
 export type PartCategory =
-  | 'sleeping'
-  | 'kitchen'
-  | 'storage'
-  | 'seating'
-  | 'water'
-  | 'electrical'
-  | 'openings'
+  'sleeping' | 'kitchen' | 'storage' | 'seating' | 'water' | 'electrical' | 'openings'
 
 export interface DimRange {
   min: number
@@ -153,7 +147,13 @@ export interface VanModel {
   }
   /** Half cross-section from the floor edge up to the roof centre line: [halfWidth, y] pairs. */
   profile: [number, number][]
-  wheelArches: { side: 'left' | 'right'; zStart: number; length: number; height: number; intrusionMm: number }[]
+  wheelArches: {
+    side: 'left' | 'right'
+    zStart: number
+    length: number
+    height: number
+    intrusionMm: number
+  }[]
   ribs: { z: number; depthMm: number; widthMm: number }[]
   doors: {
     rear: { widthMm: number; heightMm: number }

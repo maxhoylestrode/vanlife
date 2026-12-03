@@ -21,7 +21,8 @@ import { localisePolygon } from '@/lib/geometry'
 import type { Pt } from '@/lib/geometry'
 import type { Placement } from '@/snapping/solve'
 
-const apply = (fn: Parameters<ReturnType<typeof useProjectStore.getState>['apply']>[0]) => useProjectStore.getState().apply(fn)
+const apply = (fn: Parameters<ReturnType<typeof useProjectStore.getState>['apply']>[0]) =>
+  useProjectStore.getState().apply(fn)
 
 /** Selected ids expanded to whole groups. */
 export function selectedWithGroups(): string[] {
@@ -76,7 +77,8 @@ let clipboard: PlacedItem[] = []
 export function copySelection() {
   const all = withDescendants(getProject(), selectedWithGroups())
   clipboard = getProject().items.filter((i) => all.has(i.id))
-  if (clipboard.length) useUI.getState().showToast(`Copied ${clipboard.length} item${clipboard.length > 1 ? 's' : ''}`)
+  if (clipboard.length)
+    useUI.getState().showToast(`Copied ${clipboard.length} item${clipboard.length > 1 ? 's' : ''}`)
 }
 
 export function pasteClipboard() {
@@ -127,7 +129,11 @@ export function showAll() {
 }
 
 export function selectAll() {
-  useUI.getState().select(getProject().items.filter((i) => !i.hidden).map((i) => i.id))
+  useUI.getState().select(
+    getProject()
+      .items.filter((i) => !i.hidden)
+      .map((i) => i.id),
+  )
 }
 
 export function renameItem(id: string, label: string) {
@@ -148,7 +154,14 @@ export function dismissWarning(itemIds: string[], kind: import('@/lib/types').Wa
 }
 
 /** Build a custom box from a push/pull gesture. `face` is the direction it grows. */
-export function createBox(face: Face, plane: number, a: Vec3, b: Vec3, height: number, parentId?: string): PlacedItem {
+export function createBox(
+  face: Face,
+  plane: number,
+  a: Vec3,
+  b: Vec3,
+  height: number,
+  parentId?: string,
+): PlacedItem {
   const axis = face[0] as 'x' | 'y' | 'z'
   const sign = face[1] === '+' ? 1 : -1
   const size = { x: Math.abs(b.x - a.x), y: Math.abs(b.y - a.y), z: Math.abs(b.z - a.z) }

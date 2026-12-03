@@ -38,9 +38,34 @@ export function makeCtx(ignore: Iterable<string> = []): SnapContext {
 const CLICK_PX = 5
 
 type Gesture =
-  | { type: 'move'; ids: string[]; primary: string; startPx: [number, number]; started: boolean; offset: Vec3; starts: Map<string, Vec3>; startYaw: number }
-  | { type: 'resize'; start: PlacedItem; face: Face; grab: number; started: boolean; startPx: [number, number] }
-  | { type: 'poly'; start: PlacedItem; index: number; part: 'vertex' | 'edge'; world0: Pt[]; grab: Pt; startPx: [number, number]; started: boolean }
+  | {
+      type: 'move'
+      ids: string[]
+      primary: string
+      startPx: [number, number]
+      started: boolean
+      offset: Vec3
+      starts: Map<string, Vec3>
+      startYaw: number
+    }
+  | {
+      type: 'resize'
+      start: PlacedItem
+      face: Face
+      grab: number
+      started: boolean
+      startPx: [number, number]
+    }
+  | {
+      type: 'poly'
+      start: PlacedItem
+      index: number
+      part: 'vertex' | 'edge'
+      world0: Pt[]
+      grab: Pt
+      startPx: [number, number]
+      started: boolean
+    }
   | { type: 'box'; x0: number; y0: number; additive: boolean }
   | { type: 'click'; startPx: [number, number]; what: 'place' | 'empty' | 'ruler' }
   | { type: 'pp-rect'; startPx: [number, number] }
@@ -115,7 +140,11 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
         materials: Object.fromEntries(part.materialSlots.map((s) => [s.slot, { id: s.default }])),
         parentId: placement.parentId,
       }
-      it().set({ ghost: { item, valid: placement.valid, reason: placement.reason }, guides: placement.guides, cursorMm: hit.point })
+      it().set({
+        ghost: { item, valid: placement.valid, reason: placement.reason },
+        guides: placement.guides,
+        cursorMm: hit.point,
+      })
     }
 
     // ------------------------------------------------------------ select / move
@@ -144,7 +173,11 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
         primary: itemId,
         startPx: [e.clientX, e.clientY],
         started: false,
-        offset: { x: primary.position.x - pick.hit.point.x, y: primary.position.y - pick.hit.point.y, z: primary.position.z - pick.hit.point.z },
+        offset: {
+          x: primary.position.x - pick.hit.point.x,
+          y: primary.position.y - pick.hit.point.y,
+          z: primary.position.z - pick.hit.point.z,
+        },
         starts,
         startYaw: primary.yaw,
       }
@@ -162,7 +195,7 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       const root0 = root()
       const pick = raycastRoot(raycaster, root0, { ignoreItems: all, handles: false })
       const ray = rayInMm(raycaster, root0)
-      let placement: Placement | null = null
+      let placement: Placement
       if (g.ids.length === 1 && part && part.kind !== undefined) {
         const hitRaw = pick?.kind === 'hit' ? pick.hit : floorHit()
         if (!hitRaw) return
@@ -174,24 +207,52 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
           defaultMountY: part.defaultMountY,
           size: primary.size,
           manualYaw: keepsYaw ? g.startYaw : 0,
-          hit: { ...hitRaw, point: { x: hitRaw.point.x + g.offset.x, y: hitRaw.point.y + g.offset.y, z: hitRaw.point.z + g.offset.z } },
+          hit: {
+            ...hitRaw,
+            point: {
+              x: hitRaw.point.x + g.offset.x,
+              y: hitRaw.point.y + g.offset.y,
+              z: hitRaw.point.z + g.offset.z,
+            },
+          },
           ctx,
         })
-        if (!placement.valid) placement = { ...placement, position: g.starts.get(g.primary) as Vec3, yaw: primary.yaw, parentId: primary.parentId, guides: [] }
+        if (!placement.valid)
+          placement = {
+            ...placement,
+            position: g.starts.get(g.primary) as Vec3,
+            yaw: primary.yaw,
+            parentId: primary.parentId,
+            guides: [],
+          }
       } else {
         const plane = rayPlane(ray, 'y', (g.starts.get(g.primary) as Vec3).y)
         if (!plane) return
-        placement = solveFreeMove({ ...primary, position: g.starts.get(g.primary) as Vec3, yaw: primary.yaw }, { x: plane.x + g.offset.x, z: plane.z + g.offset.z }, ctx)
+        placement = solveFreeMove(
+          { ...primary, position: g.starts.get(g.primary) as Vec3, yaw: primary.yaw },
+          { x: plane.x + g.offset.x, z: plane.z + g.offset.z },
+          ctx,
+        )
       }
       const start = g.starts.get(g.primary) as Vec3
-      const d = { x: placement.position.x - start.x, y: placement.position.y - start.y, z: placement.position.z - start.z }
+      const d = {
+        x: placement.position.x - start.x,
+        y: placement.position.y - start.y,
+        z: placement.position.z - start.z,
+      }
       const pl = placement
       useProjectStore.getState().preview((p) => ({
         ...p,
         items: p.items.map((i) => {
           const s = g.starts.get(i.id)
           if (!s) return i
-          if (i.id === g.primary) return { ...i, position: { x: s.x + d.x, y: s.y + d.y, z: s.z + d.z }, yaw: pl.yaw, parentId: pl.parentId }
+          if (i.id === g.primary)
+            return {
+              ...i,
+              position: { x: s.x + d.x, y: s.y + d.y, z: s.z + d.z },
+              yaw: pl.yaw,
+              parentId: pl.parentId,
+            }
           return { ...i, position: { x: s.x + d.x, y: s.y + d.y, z: s.z + d.z } }
         }),
       }))
@@ -207,7 +268,14 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       const t0 = closestOnAxis(ray, item.position, axis)
       const b = itemAABB(item)
       const coord = faceSign(face) > 0 ? b.max[axis] : b.min[axis]
-      gesture.current = { type: 'resize', start: item, face, grab: t0 - coord, started: false, startPx: [e.clientX, e.clientY] }
+      gesture.current = {
+        type: 'resize',
+        start: item,
+        face,
+        grab: t0 - coord,
+        started: false,
+        startPx: [e.clientX, e.clientY],
+      }
       useProjectStore.getState().beginTx()
       setControls(false)
     }
@@ -217,8 +285,26 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       const t = closestOnAxis(rayInMm(raycaster, root()), g.start.position, axis)
       const ctx = makeCtx(withDescendants(getProject(), [g.start.id]))
       const res = resizeFace(g.start, g.face, t - g.grab, ctx)
-      useProjectStore.getState().preview((p) => patchItem(p, g.start.id, { position: res.position, size: res.size, polygon: res.polygon ?? g.start.polygon }))
-      it().set({ guides: res.snapped ? [guidesFor(axis, res.snapped.value, res.snapped.kind, { ...g.start, position: res.position, size: res.size })] : [] })
+      useProjectStore
+        .getState()
+        .preview((p) =>
+          patchItem(p, g.start.id, {
+            position: res.position,
+            size: res.size,
+            polygon: res.polygon ?? g.start.polygon,
+          }),
+        )
+      it().set({
+        guides: res.snapped
+          ? [
+              guidesFor(axis, res.snapped.value, res.snapped.kind, {
+                ...g.start,
+                position: res.position,
+                size: res.size,
+              }),
+            ]
+          : [],
+      })
     }
 
     // ------------------------------------------------------------ polygon editing
@@ -226,7 +312,16 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       const item = getProject().items.find((i) => i.id === itemId)
       const p = rayPlane(rayInMm(raycaster, root()), 'y', 0)
       if (!item || item.locked || !p) return
-      gesture.current = { type: 'poly', start: item, index, part, world0: worldPolygon(item), grab: [p.x, p.z], startPx: [e.clientX, e.clientY], started: false }
+      gesture.current = {
+        type: 'poly',
+        start: item,
+        index,
+        part,
+        world0: worldPolygon(item),
+        grab: [p.x, p.z],
+        startPx: [e.clientX, e.clientY],
+        started: false,
+      }
       useProjectStore.getState().beginTx()
       setControls(false)
     }
@@ -314,7 +409,18 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       const axes = (['x', 'y', 'z'] as Axis[]).filter((a) => a !== axis)
       const raw = { ...pick.hit.point, [axis]: plane } as Vec3
       const { point, guides } = snapPoint(raw, axes, ctx)
-      it().set({ pushpull: { phase: 'rect', face, plane, a: { ...point, [axis]: plane } as Vec3, b: { ...point, [axis]: plane } as Vec3, height: 0, parentId }, guides })
+      it().set({
+        pushpull: {
+          phase: 'rect',
+          face,
+          plane,
+          a: { ...point, [axis]: plane } as Vec3,
+          b: { ...point, [axis]: plane } as Vec3,
+          height: 0,
+          parentId,
+        },
+        guides,
+      })
     }
 
     const dragRect = () => {
@@ -344,11 +450,18 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
         box.max[a] = Math.max(pp.a[a], pp.b[a])
       }
       box.min[axis] = box.max[axis] = far
-      const res = ctx.settings.snapToObjects ? bestSnap(far, 0, axisTargets(axis, box, ctx), ctx.settings.thresholdMm) : null
+      const res = ctx.settings.snapToObjects
+        ? bestSnap(far, 0, axisTargets(axis, box, ctx), ctx.settings.thresholdMm)
+        : null
       if (res) h = sign * (far + res.delta - pp.plane)
       else if (ctx.settings.gridMm > 0) h = Math.round(h / ctx.settings.gridMm) * ctx.settings.gridMm
       h = Math.min(4000, Math.max(0, h))
-      it().set({ pushpull: { ...pp, height: h }, guides: res ? [{ axis, value: far + res.delta, kind: res.target.kind, centre, size: v3(0, 0, 0) }] : [] })
+      it().set({
+        pushpull: { ...pp, height: h },
+        guides: res
+          ? [{ axis, value: far + res.delta, kind: res.target.kind, centre, size: v3(0, 0, 0) }]
+          : [],
+      })
     }
 
     // ------------------------------------------------------------ draw
@@ -420,7 +533,12 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
         const pt = drawPoint(e)
         if (!pt) return
         const d = it().draw
-        if (d && d.points.length >= 3 && Math.hypot(pt[0] - (d.points[0] as Pt)[0], pt[1] - (d.points[0] as Pt)[1]) < Math.max(120, ui().settings.thresholdMm * 2)) {
+        if (
+          d &&
+          d.points.length >= 3 &&
+          Math.hypot(pt[0] - (d.points[0] as Pt)[0], pt[1] - (d.points[0] as Pt)[1]) <
+            Math.max(120, ui().settings.thresholdMm * 2)
+        ) {
           finishDraw()
         } else {
           it().set({ draw: { points: [...(d?.points ?? []), pt], cursor: pt } })
@@ -453,7 +571,9 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
       }
       if (g?.type === 'box') {
         const r = el.getBoundingClientRect()
-        it().set({ boxSelect: { x0: g.x0 - r.left, y0: g.y0 - r.top, x1: e.clientX - r.left, y1: e.clientY - r.top } })
+        it().set({
+          boxSelect: { x0: g.x0 - r.left, y0: g.y0 - r.top, x1: e.clientX - r.left, y1: e.clientY - r.top },
+        })
         return
       }
       if (g?.type === 'pp-rect') return dragRect()
@@ -532,8 +652,11 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
         const pp = it().pushpull
         if (pp && pp.phase === 'rect') {
           const axis = faceAxis(pp.face)
-          const w = (['x', 'y', 'z'] as Axis[]).filter((a) => a !== axis).map((a) => Math.abs(pp.b[a] - pp.a[a]))
-          if (w.every((v) => v >= 20)) it().set({ pushpull: { ...pp, phase: 'extrude', height: 0 }, guides: [] })
+          const w = (['x', 'y', 'z'] as Axis[])
+            .filter((a) => a !== axis)
+            .map((a) => Math.abs(pp.b[a] - pp.a[a]))
+          if (w.every((v) => v >= 20))
+            it().set({ pushpull: { ...pp, phase: 'extrude', height: 0 }, guides: [] })
           else it().set({ pushpull: null, guides: [] })
         }
         return
@@ -577,7 +700,13 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
     const onContext = (e: Event) => {
       if (ui().tool !== 'select' || ui().cameraMode === 'walk') {
         // Right click cancels the active tool step, like Escape
-        if (ui().tool === 'place' || ui().tool === 'pushpull' || ui().tool === 'draw' || ui().tool === 'ruler') e.preventDefault()
+        if (
+          ui().tool === 'place' ||
+          ui().tool === 'pushpull' ||
+          ui().tool === 'draw' ||
+          ui().tool === 'ruler'
+        )
+          e.preventDefault()
       }
     }
 
@@ -624,4 +753,3 @@ export function Interaction({ rootRef }: { rootRef: RefObject<THREE.Group | null
 
   return null
 }
-

@@ -38,7 +38,15 @@ function useSurfaceMaterial(surface: SurfaceId, side: THREE.Side): THREE.Materia
   }, [layer, quality, side, surface])
 }
 
-function SurfaceMesh({ surface, geometry, side }: { surface: SurfaceId; geometry: THREE.BufferGeometry; side: THREE.Side }) {
+function SurfaceMesh({
+  surface,
+  geometry,
+  side,
+}: {
+  surface: SurfaceId
+  geometry: THREE.BufferGeometry
+  side: THREE.Side
+}) {
   const material = useSurfaceMaterial(surface, side)
   return <mesh geometry={geometry} material={material} name={surface} userData={{ surface }} receiveShadow />
 }
@@ -70,7 +78,9 @@ function GltfShell({ url }: { url: string }) {
       if ((SHELL_NODES as readonly string[]).includes(name)) {
         const surface = name as SurfaceId
         const layer = visibleLayer(layersByNode[surface]?.layers)
-        mesh.material = layer ? getMaterial({ id: layer.materialId, tint: layer.tint }, quality, THREE.DoubleSide) : plainMaterial(DEFAULT_FINISH[surface], { roughness: 0.75 })
+        mesh.material = layer
+          ? getMaterial({ id: layer.materialId, tint: layer.tint }, quality, THREE.DoubleSide)
+          : plainMaterial(DEFAULT_FINISH[surface], { roughness: 0.75 })
         mesh.userData.surface = surface
         mesh.receiveShadow = true
       } else if (name.startsWith('arch_')) {
@@ -107,9 +117,20 @@ function ProceduralShell({ van }: { van: VanModel }) {
         <SurfaceMesh key={n} surface={n} geometry={geos.surfaces[n]} side={side} />
       ))}
       {geos.arches.map((a) => (
-        <mesh key={a.side} name={`arch_${a.side}`} geometry={a.geometry} material={arch} position={a.centre} userData={{ surface: 'arch', side: a.side }} castShadow receiveShadow />
+        <mesh
+          key={a.side}
+          name={`arch_${a.side}`}
+          geometry={a.geometry}
+          material={arch}
+          position={a.centre}
+          userData={{ surface: 'arch', side: a.side }}
+          castShadow
+          receiveShadow
+        />
       ))}
-      {geos.ribs && <mesh name="ribs" geometry={geos.ribs} material={rib} raycast={noRaycast} receiveShadow />}
+      {geos.ribs && (
+        <mesh name="ribs" geometry={geos.ribs} material={rib} raycast={noRaycast} receiveShadow />
+      )}
       <mesh
         name="side_door_aperture"
         geometry={geos.doorAperture.geometry}
@@ -133,7 +154,12 @@ function VanContext({ van }: { van: VanModel }) {
   const half = van.dimensions.widthMaxMm / 2
   return (
     <group>
-      <mesh position={[0, groundY - 1, L / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow raycast={noRaycast}>
+      <mesh
+        position={[0, groundY - 1, L / 2]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+        raycast={noRaycast}
+      >
         <planeGeometry args={[40000, 40000]} />
         <meshStandardMaterial color="#e6e3dc" roughness={1} />
       </mesh>
@@ -145,7 +171,14 @@ function VanContext({ van }: { van: VanModel }) {
       </mesh>
       {[-1, 1].flatMap((s) =>
         [axleZ, axleZ + van.dimensions.wheelbaseMm].map((z) => (
-          <mesh key={`${s}-${z}`} position={[s * (half + 150), groundY + 390, z]} rotation={[0, 0, Math.PI / 2]} material={tyre} raycast={noRaycast} castShadow>
+          <mesh
+            key={`${s}-${z}`}
+            position={[s * (half + 150), groundY + 390, z]}
+            rotation={[0, 0, Math.PI / 2]}
+            material={tyre}
+            raycast={noRaycast}
+            castShadow
+          >
             <cylinderGeometry args={[390, 390, 250, 24]} />
           </mesh>
         )),

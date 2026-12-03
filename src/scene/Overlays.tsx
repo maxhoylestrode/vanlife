@@ -50,7 +50,9 @@ export function ResizeHandles() {
   const mode = useUI((s) => s.cameraMode)
   const accent = useUI((s) => s.settings.brandAccent)
   const hover = useInteraction((s) => s.hoverFace)
-  const item = useProject((p) => (selection.length === 1 ? p.items.find((i) => i.id === selection[0]) : undefined))
+  const item = useProject((p) =>
+    selection.length === 1 ? p.items.find((i) => i.id === selection[0]) : undefined,
+  )
   if (!item || tool !== 'select' || mode === 'walk' || item.hidden || !canResize(item)) return null
   if (item.kind === 'extrusion') return <PolygonHandles item={item} />
   const b = itemAABB(item)
@@ -149,8 +151,10 @@ export function SnapGuides() {
 function GuideView({ g }: { g: Guide }) {
   const colour = GUIDE_COLOURS[g.kind] ?? '#14b8a6'
   const pad = 140
-  const [w, h] = g.axis === 'x' ? [g.size.z, g.size.y] : g.axis === 'y' ? [g.size.x, g.size.z] : [g.size.x, g.size.y]
-  const rot: [number, number, number] = g.axis === 'x' ? [0, Math.PI / 2, 0] : g.axis === 'y' ? [-Math.PI / 2, 0, 0] : [0, 0, 0]
+  const [w, h] =
+    g.axis === 'x' ? [g.size.z, g.size.y] : g.axis === 'y' ? [g.size.x, g.size.z] : [g.size.x, g.size.y]
+  const rot: [number, number, number] =
+    g.axis === 'x' ? [0, Math.PI / 2, 0] : g.axis === 'y' ? [-Math.PI / 2, 0, 0] : [0, 0, 0]
   const empty = w + h === 0
   return (
     <group position={[g.centre.x, g.centre.y, g.centre.z]} rotation={rot}>
@@ -164,20 +168,30 @@ function GuideView({ g }: { g: Guide }) {
       ) : (
         <mesh raycast={noRaycast} renderOrder={30}>
           <planeGeometry args={[w + pad, h + pad]} />
-          <meshBasicMaterial color={colour} transparent opacity={0.22} depthTest={false} depthWrite={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial
+            color={colour}
+            transparent
+            opacity={0.22}
+            depthTest={false}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
         </mesh>
       )}
     </group>
   )
 }
 
-const label = 'pointer-events-none select-none whitespace-nowrap rounded bg-slate-900/85 px-1.5 py-0.5 text-[11px] font-medium text-white shadow'
+const label =
+  'pointer-events-none select-none whitespace-nowrap rounded bg-slate-900/85 px-1.5 py-0.5 text-[11px] font-medium text-white shadow'
 
 /** Live dimensions of the selection and its gaps to the van walls. */
 export function SelectionMeasure() {
   const selection = useUI((s) => s.selection)
   const show = useUI((s) => s.settings.showDimensions)
-  const item = useProject((p) => (selection.length === 1 ? p.items.find((i) => i.id === selection[0]) : undefined))
+  const item = useProject((p) =>
+    selection.length === 1 ? p.items.find((i) => i.id === selection[0]) : undefined,
+  )
   const vanId = useProject((p) => p.vanId)
   if (!item || !show || item.hidden) return null
   const van = catalog.vans[vanId]
@@ -198,8 +212,23 @@ export function SelectionMeasure() {
     <group userData={{ ignorePick: true }}>
       {lines.map((l, i) => (
         <group key={i}>
-          <Line points={[[l.from.x, l.from.y, l.from.z], [l.to.x, l.to.y, l.to.z]]} color="#38bdf8" lineWidth={1} dashed dashSize={30} gapSize={20} depthTest={false} />
-          <Html position={[(l.from.x + l.to.x) / 2, (l.from.y + l.to.y) / 2, (l.from.z + l.to.z) / 2]} center zIndexRange={[20, 0]}>
+          <Line
+            points={[
+              [l.from.x, l.from.y, l.from.z],
+              [l.to.x, l.to.y, l.to.z],
+            ]}
+            color="#38bdf8"
+            lineWidth={1}
+            dashed
+            dashSize={30}
+            gapSize={20}
+            depthTest={false}
+          />
+          <Html
+            position={[(l.from.x + l.to.x) / 2, (l.from.y + l.to.y) / 2, (l.from.z + l.to.z) / 2]}
+            center
+            zIndexRange={[20, 0]}
+          >
             <div className={label}>{l.text}</div>
           </Html>
         </group>
@@ -229,10 +258,15 @@ export function PlanLabels() {
             mode === 'top'
               ? `${Math.round(b.max.x - b.min.x)} x ${Math.round(b.max.z - b.min.z)}`
               : `${Math.round(b.max.z - b.min.z)} x ${Math.round(b.max.y - b.min.y)}`
-          const pos: [number, number, number] = mode === 'top' ? [(b.min.x + b.max.x) / 2, b.max.y + 2, (b.min.z + b.max.z) / 2] : [(b.min.x + b.max.x) / 2 + 900, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2]
+          const pos: [number, number, number] =
+            mode === 'top'
+              ? [(b.min.x + b.max.x) / 2, b.max.y + 2, (b.min.z + b.max.z) / 2]
+              : [(b.min.x + b.max.x) / 2 + 900, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2]
           return (
             <Html key={i.id} position={pos} center zIndexRange={[10, 0]}>
-              <div className="pointer-events-none select-none whitespace-nowrap rounded bg-white/80 px-1 text-[10px] font-medium text-slate-700 shadow-sm">{text}</div>
+              <div className="pointer-events-none select-none whitespace-nowrap rounded bg-white/80 px-1 text-[10px] font-medium text-slate-700 shadow-sm">
+                {text}
+              </div>
             </Html>
           )
         })}
@@ -244,7 +278,10 @@ export function WarningMarkers() {
   const project = useProject((p) => p)
   const settings = useUI((s) => s.settings)
   const dragging = useInteraction((s) => s.dragging)
-  const warnings = useMemo(() => (dragging ? [] : computeWarnings(project, catalog, settings)), [project, settings, dragging])
+  const warnings = useMemo(
+    () => (dragging ? [] : computeWarnings(project, catalog, settings)),
+    [project, settings, dragging],
+  )
   if (!settings.showWarningMarkers) return null
   const live = warnings.filter((w) => !w.dismissed && w.severity === 'warn').slice(0, 30)
   return (
@@ -257,7 +294,7 @@ export function WarningMarkers() {
               useUI.getState().select(w.itemIds)
               useUI.getState().setRightTab('warnings')
             }}
-            className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[11px] font-bold text-white shadow ring-2 ring-white hover:scale-110"
+            className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white shadow ring-2 ring-white hover:scale-110"
           >
             !
           </button>
@@ -281,7 +318,15 @@ export function RulerLayer() {
         const mid: [number, number, number] = [(r.a.x + r.b.x) / 2, (r.a.y + r.b.y) / 2, (r.a.z + r.b.z) / 2]
         return (
           <group key={i}>
-            <Line points={[[r.a.x, r.a.y, r.a.z], [r.b.x, r.b.y, r.b.z]]} color={r.live ? '#fde047' : '#facc15'} lineWidth={2} depthTest={false} />
+            <Line
+              points={[
+                [r.a.x, r.a.y, r.a.z],
+                [r.b.x, r.b.y, r.b.z],
+              ]}
+              color={r.live ? '#fde047' : '#facc15'}
+              lineWidth={2}
+              depthTest={false}
+            />
             {[r.a, r.b].map((p, k) => (
               <ScreenSized key={k} at={p} px={4}>
                 <mesh raycast={noRaycast} renderOrder={40}>
@@ -294,7 +339,8 @@ export function RulerLayer() {
               <div className="pointer-events-none select-none whitespace-nowrap rounded bg-yellow-400 px-1.5 py-0.5 text-[11px] font-bold text-slate-900 shadow">
                 {Math.round(len)} mm
                 <span className="ml-1 font-normal opacity-70">
-                  ({Math.round(Math.abs(r.b.x - r.a.x))}, {Math.round(Math.abs(r.b.y - r.a.y))}, {Math.round(Math.abs(r.b.z - r.a.z))})
+                  ({Math.round(Math.abs(r.b.x - r.a.x))}, {Math.round(Math.abs(r.b.y - r.a.y))},{' '}
+                  {Math.round(Math.abs(r.b.z - r.a.z))})
                 </span>
               </div>
             </Html>
@@ -355,9 +401,23 @@ export function DrawPreview() {
         </ScreenSized>
       ))}
       {draw.cursor && draw.points.length > 0 && (
-        <Html position={[(draw.cursor[0] + (draw.points[draw.points.length - 1] as [number, number])[0]) / 2, 6, (draw.cursor[1] + (draw.points[draw.points.length - 1] as [number, number])[1]) / 2]} center zIndexRange={[25, 0]}>
+        <Html
+          position={[
+            (draw.cursor[0] + (draw.points[draw.points.length - 1] as [number, number])[0]) / 2,
+            6,
+            (draw.cursor[1] + (draw.points[draw.points.length - 1] as [number, number])[1]) / 2,
+          ]}
+          center
+          zIndexRange={[25, 0]}
+        >
           <div className={label}>
-            {Math.round(Math.hypot(draw.cursor[0] - (draw.points[draw.points.length - 1] as [number, number])[0], draw.cursor[1] - (draw.points[draw.points.length - 1] as [number, number])[1]))} mm
+            {Math.round(
+              Math.hypot(
+                draw.cursor[0] - (draw.points[draw.points.length - 1] as [number, number])[0],
+                draw.cursor[1] - (draw.points[draw.points.length - 1] as [number, number])[1],
+              ),
+            )}{' '}
+            mm
           </div>
         </Html>
       )}

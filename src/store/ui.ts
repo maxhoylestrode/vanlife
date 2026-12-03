@@ -116,7 +116,8 @@ export const useUI = create<UIState>((set, get) => ({
   toast: null,
   drawHeightPrompt: null,
 
-  setTool: (tool) => set({ tool, placingPartId: tool === 'place' ? get().placingPartId : null, manualYaw: 0 }),
+  setTool: (tool) =>
+    set({ tool, placingPartId: tool === 'place' ? get().placingPartId : null, manualYaw: 0 }),
   setCameraMode: (cameraMode) => set({ cameraMode }),
   select: (selection) => set({ selection }),
   toggleSelect: (id) => {

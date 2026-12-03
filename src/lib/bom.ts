@@ -58,7 +58,17 @@ export function buildBom(project: Project, cat: Catalog): BomLine[] {
       line.massKg += m
       line.cost += c
     } else {
-      merged.set(key, { category, name, qty: 1, dims, materials, unitMassKg: m, unitCost: c, massKg: m, cost: c })
+      merged.set(key, {
+        category,
+        name,
+        qty: 1,
+        dims,
+        materials,
+        unitMassKg: m,
+        unitCost: c,
+        massKg: m,
+        cost: c,
+      })
     }
   }
   const SURF: Record<SurfaceId, string> = {
@@ -83,11 +93,25 @@ export function buildBom(project: Project, cat: Catalog): BomLine[] {
     })
   }
   const order = Object.keys(CATEGORY_LABEL)
-  return [...merged.values()].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.name.localeCompare(b.name))
+  return [...merged.values()].sort(
+    (a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.name.localeCompare(b.name),
+  )
 }
 
 export function bomCsv(lines: BomLine[]): string {
-  const rows: string[][] = [['Category', 'Item', 'Qty', 'Dimensions mm', 'Materials', 'Unit mass kg', 'Unit cost GBP', 'Total mass kg', 'Total cost GBP']]
+  const rows: string[][] = [
+    [
+      'Category',
+      'Item',
+      'Qty',
+      'Dimensions mm',
+      'Materials',
+      'Unit mass kg',
+      'Unit cost GBP',
+      'Total mass kg',
+      'Total cost GBP',
+    ],
+  ]
   for (const l of lines)
     rows.push([
       categoryLabel(l.category),

@@ -43,48 +43,58 @@ export const sheetSchema: z.ZodType<SheetDef> = z.object({
   price: num.nonnegative(),
 })
 
-export const partSchema: z.ZodType<PartDef> = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  category: z.enum(['sleeping', 'kitchen', 'storage', 'seating', 'water', 'electrical', 'openings']),
-  description: z.string(),
-  tags: z.array(z.string()),
-  kind: z.enum(['item', 'cutout']),
-  render: z.object({
-    template: z.string(),
-    params: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).optional(),
-  }),
-  dims: z.object({ x: dimRange, y: dimRange, z: dimRange }),
-  materialSlots: z.array(z.object({ slot: z.string(), label: z.string(), default: z.string() })),
-  mount: z.enum(['floor', 'wall', 'ceiling', 'item', 'any']),
-  defaultMountY: num.optional(),
-  parentTags: z.array(z.string()).optional(),
-  mass: formula,
-  cost: formula,
-  cutList: z
-    .array(
+export const partSchema: z.ZodType<PartDef> = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    category: z.enum(['sleeping', 'kitchen', 'storage', 'seating', 'water', 'electrical', 'openings']),
+    description: z.string(),
+    tags: z.array(z.string()),
+    kind: z.enum(['item', 'cutout']),
+    render: z.object({
+      template: z.string(),
+      params: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).optional(),
+    }),
+    dims: z.object({ x: dimRange, y: dimRange, z: dimRange }),
+    materialSlots: z.array(z.object({ slot: z.string(), label: z.string(), default: z.string() })),
+    mount: z.enum(['floor', 'wall', 'ceiling', 'item', 'any']),
+    defaultMountY: num.optional(),
+    parentTags: z.array(z.string()).optional(),
+    mass: formula,
+    cost: formula,
+    cutList: z
+      .array(
+        z.object({
+          name: z.string(),
+          qty: formula,
+          length: formula,
+          width: formula,
+          thicknessMm: num.positive(),
+          materialSlot: z.string(),
+          sheetId: z.string(),
+        }),
+      )
+      .optional(),
+    snapPoints: z.array(
       z.object({
         name: z.string(),
-        qty: formula,
-        length: formula,
-        width: formula,
-        thicknessMm: num.positive(),
-        materialSlot: z.string(),
-        sheetId: z.string(),
+        at: z.tuple([num.min(-0.5).max(0.5), num.min(-0.5).max(0.5), num.min(-0.5).max(0.5)]),
       }),
-    )
-    .optional(),
-  snapPoints: z.array(
-    z.object({ name: z.string(), at: z.tuple([num.min(-0.5).max(0.5), num.min(-0.5).max(0.5), num.min(-0.5).max(0.5)]) }),
-  ),
-  clearances: z.array(
-    z.object({ name: z.string(), face, depth: num.positive(), kind: z.enum(['door-swing', 'access', 'headroom']) }),
-  ),
-  orientToWall: z.boolean().optional(),
-  acceptsCutouts: z.boolean().optional(),
-}).refine((p) => p.mount !== 'item' || (p.parentTags && p.parentTags.length > 0), {
-  message: 'parts with mount "item" must list parentTags',
-})
+    ),
+    clearances: z.array(
+      z.object({
+        name: z.string(),
+        face,
+        depth: num.positive(),
+        kind: z.enum(['door-swing', 'access', 'headroom']),
+      }),
+    ),
+    orientToWall: z.boolean().optional(),
+    acceptsCutouts: z.boolean().optional(),
+  })
+  .refine((p) => p.mount !== 'item' || (p.parentTags && p.parentTags.length > 0), {
+    message: 'parts with mount "item" must list parentTags',
+  })
 
 const quality = z.enum(['verified', 'single-source', 'estimated'])
 
@@ -134,8 +144,10 @@ export const vanSchema: z.ZodType<VanModel> = z
     const p = v.profile
     const first = p[0]
     const last = p[p.length - 1]
-    if (!first || !last || first[1] !== 0) ctx.addIssue({ code: 'custom', message: 'profile must start at the floor (y = 0)' })
-    if (last && last[0] !== 0) ctx.addIssue({ code: 'custom', message: 'profile must end on the centre line (x = 0)' })
+    if (!first || !last || first[1] !== 0)
+      ctx.addIssue({ code: 'custom', message: 'profile must start at the floor (y = 0)' })
+    if (last && last[0] !== 0)
+      ctx.addIssue({ code: 'custom', message: 'profile must end on the centre line (x = 0)' })
     if (!p.some(([, y]) => y === v.dimensions.wallTopMm))
       ctx.addIssue({ code: 'custom', message: 'dimensions.wallTopMm must equal the y of a profile vertex' })
     for (let i = 1; i < p.length; i++) {
@@ -152,7 +164,10 @@ const itemSchema = z.object({
   size: vec3,
   yaw: num,
   polygon: z.array(z.tuple([num, num])).optional(),
-  materials: z.record(z.string(), z.object({ id: z.string(), tint: z.string().optional(), scale: num.optional() })),
+  materials: z.record(
+    z.string(),
+    z.object({ id: z.string(), tint: z.string().optional(), scale: num.optional() }),
+  ),
   parentId: z.string().optional(),
   label: z.string().optional(),
   locked: z.boolean().optional(),

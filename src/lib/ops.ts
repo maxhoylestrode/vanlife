@@ -11,7 +11,17 @@ export const uid = (): string =>
 
 export function createProject(vanId: string, name = 'My conversion'): Project {
   const now = new Date().toISOString()
-  return { schemaVersion: SCHEMA_VERSION, id: uid(), name, vanId, items: [], surfaces: {}, notes: '', createdAt: now, updatedAt: now }
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    id: uid(),
+    name,
+    vanId,
+    items: [],
+    surfaces: {},
+    notes: '',
+    createdAt: now,
+    updatedAt: now,
+  }
 }
 
 export function itemFromPart(part: PartDef, position: Vec3, yaw: number, parentId?: string): PlacedItem {
@@ -27,7 +37,10 @@ export function itemFromPart(part: PartDef, position: Vec3, yaw: number, parentI
   }
 }
 
-export const addItems = (p: Project, items: PlacedItem[]): Project => ({ ...p, items: [...p.items, ...items] })
+export const addItems = (p: Project, items: PlacedItem[]): Project => ({
+  ...p,
+  items: [...p.items, ...items],
+})
 
 export function patchItem(p: Project, id: string, patch: Partial<PlacedItem>): Project {
   let changed = false
@@ -72,7 +85,9 @@ export function moveItems(p: Project, ids: readonly string[], d: Vec3): Project 
   return {
     ...p,
     items: p.items.map((i) =>
-      all.has(i.id) && !i.locked ? { ...i, position: { x: i.position.x + d.x, y: i.position.y + d.y, z: i.position.z + d.z } } : i,
+      all.has(i.id) && !i.locked
+        ? { ...i, position: { x: i.position.x + d.x, y: i.position.y + d.y, z: i.position.z + d.z } }
+        : i,
     ),
   }
 }
@@ -88,7 +103,11 @@ export function removeItems(p: Project, ids: readonly string[]): Project {
   }
 }
 
-export function duplicateItems(p: Project, ids: readonly string[], offset: Vec3): { project: Project; newIds: string[] } {
+export function duplicateItems(
+  p: Project,
+  ids: readonly string[],
+  offset: Vec3,
+): { project: Project; newIds: string[] } {
   const src = withDescendants(p, ids)
   const idMap = new Map<string, string>()
   const groupMap = new Map<string, string>()
@@ -145,7 +164,9 @@ export function ungroupItems(p: Project, ids: readonly string[]): Project {
 export function setSurfaceLayer(p: Project, surface: SurfaceId, layer: SurfaceLayer): Project {
   const cur = p.surfaces[surface]?.layers ?? []
   // One layer per kind per surface: replace if the kind exists.
-  const layers = cur.some((l) => l.kind === layer.kind) ? cur.map((l) => (l.kind === layer.kind ? layer : l)) : [...cur, layer]
+  const layers = cur.some((l) => l.kind === layer.kind)
+    ? cur.map((l) => (l.kind === layer.kind ? layer : l))
+    : [...cur, layer]
   return { ...p, surfaces: { ...p.surfaces, [surface]: { layers } } }
 }
 
@@ -157,7 +178,10 @@ export function removeSurfaceLayer(p: Project, surface: SurfaceId, kind: Surface
   return { ...p, surfaces }
 }
 
-export function layerMaterialDefault(kind: SurfaceLayer['kind'], cat: Catalog): { materialId: string; thicknessMm: number } {
+export function layerMaterialDefault(
+  kind: SurfaceLayer['kind'],
+  cat: Catalog,
+): { materialId: string; thicknessMm: number } {
   const fallback = Object.keys(cat.materials)[0] as string
   switch (kind) {
     case 'insulation':

@@ -3,7 +3,8 @@ import { computeWarnings, narrowestWalkway, worldFace } from './warnings'
 import { catalog, makeItem, projectWith, van } from '@/test/helpers'
 import { itemAABB } from './geometry'
 
-const kinds = (items: Parameters<typeof projectWith>[0]) => computeWarnings(projectWith(items), catalog).map((w) => w.kind)
+const kinds = (items: Parameters<typeof projectWith>[0]) =>
+  computeWarnings(projectWith(items), catalog).map((w) => w.kind)
 
 describe('warnings', () => {
   it('is quiet for a tidy single cabinet on the floor', () => {
@@ -46,7 +47,10 @@ describe('warnings', () => {
     const fatRight = makeItem('base-cabinet', { x: 500, y: 390, z: 3300 }, 270, { z: 600, x: 700 })
     const w = computeWarnings(projectWith([fatLeft, fatRight]), catalog).filter((x) => x.kind === 'walkway')
     expect(w.length).toBe(1)
-    const g = narrowestWalkway(van, [fatLeft, fatRight].map((i) => ({ id: i.id, box: itemAABB(i) })))
+    const g = narrowestWalkway(
+      van,
+      [fatLeft, fatRight].map((i) => ({ id: i.id, box: itemAABB(i) })),
+    )
     expect(g!.gap).toBeLessThan(500)
   })
   it('flags items blocking the side door', () => {
@@ -59,12 +63,17 @@ describe('warnings', () => {
     expect(kinds([cab, blocker])).toContain('clearance')
   })
   it('flags overweight builds', () => {
-    const tanks = Array.from({ length: 16 }, (_, i) => makeItem('water-tank-fresh', { x: 0, y: 150, z: 300 + i * 10 }, 0, { x: 900, y: 500, z: 600 }))
+    const tanks = Array.from({ length: 16 }, (_, i) =>
+      makeItem('water-tank-fresh', { x: 0, y: 150, z: 300 + i * 10 }, 0, { x: 900, y: 500, z: 600 }),
+    )
     expect(kinds(tanks)).toContain('overweight')
   })
   it('respects dismissals', () => {
     const a = makeItem('base-cabinet', { x: 0, y: 390, z: 3000 })
-    const b = { ...makeItem('base-cabinet', { x: 100, y: 390, z: 3000 }), dismissedWarnings: ['item-overlap' as const] }
+    const b = {
+      ...makeItem('base-cabinet', { x: 100, y: 390, z: 3000 }),
+      dismissedWarnings: ['item-overlap' as const],
+    }
     const w = computeWarnings(projectWith([a, b]), catalog).find((x) => x.kind === 'item-overlap')!
     expect(w.dismissed).toBe(true)
   })

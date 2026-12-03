@@ -1,5 +1,14 @@
 import type { Axis, Face, PartDef, PlacedItem } from '@/lib/types'
-import { clamp, faceAxis, faceSign, isRightAngle, itemAABB, normaliseYaw, polygonBounds, roundTo } from '@/lib/geometry'
+import {
+  clamp,
+  faceAxis,
+  faceSign,
+  isRightAngle,
+  itemAABB,
+  normaliseYaw,
+  polygonBounds,
+  roundTo,
+} from '@/lib/geometry'
 import type { Pt } from '@/lib/geometry'
 import { axisTargets, bestSnap } from './targets'
 import type { SnapContext, TargetKind } from './targets'
@@ -62,7 +71,8 @@ export function resizeFace(item: PlacedItem, face: Face, desired: number, ctx: S
 
   let newSize = sign > 0 ? pos - fixedFace : fixedFace - pos
   const hasSnapTarget = Boolean(snapped)
-  if (!hasSnapTarget) newSize = roundTo(newSize, Math.min(lim.step, ctx.settings.gridMm > 0 ? ctx.settings.gridMm : lim.step))
+  if (!hasSnapTarget)
+    newSize = roundTo(newSize, Math.min(lim.step, ctx.settings.gridMm > 0 ? ctx.settings.gridMm : lim.step))
   newSize = clamp(newSize, lim.min, lim.max)
 
   const worldMin = sign > 0 ? fixedFace : fixedFace - newSize

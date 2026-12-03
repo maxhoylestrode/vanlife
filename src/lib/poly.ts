@@ -43,7 +43,10 @@ export function moveEdge(poly: Pt[], index: number, delta: number): Pt[] {
 }
 
 /** Apply an edited world-space polygon back to an extrusion item. Any rotation is baked into the points. */
-export function withWorldPolygon(item: PlacedItem, world: Pt[]): Pick<PlacedItem, 'position' | 'size' | 'polygon' | 'yaw'> {
+export function withWorldPolygon(
+  item: PlacedItem,
+  world: Pt[],
+): Pick<PlacedItem, 'position' | 'size' | 'polygon' | 'yaw'> {
   const loc = localisePolygon(world)
   return {
     position: { x: loc.cx, y: item.position.y, z: loc.cz },

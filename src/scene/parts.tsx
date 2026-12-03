@@ -10,7 +10,10 @@ type V3 = [number, number, number]
 
 /** A box mesh with real-world UVs. Geometry is created per size and disposed on unmount. */
 function B({ s, p = [0, 0, 0], m, cast = true }: { s: V3; p?: V3; m: THREE.Material; cast?: boolean }) {
-  const geo = useMemo(() => boxGeo(Math.max(s[0], 0.5), Math.max(s[1], 0.5), Math.max(s[2], 0.5)), [s[0], s[1], s[2]]) // eslint-disable-line react-hooks/exhaustive-deps
+  const geo = useMemo(
+    () => boxGeo(Math.max(s[0], 0.5), Math.max(s[1], 0.5), Math.max(s[2], 0.5)),
+    [s[0], s[1], s[2]],
+  ) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => geo.dispose(), [geo])
   return <mesh geometry={geo} material={m} position={p} castShadow={cast} receiveShadow />
 }
@@ -54,7 +57,16 @@ function Cabinet({ item, w, h, d, topSlab = 0 }: Dims & { item: PlacedItem; topS
         return (
           <group key={i}>
             <B s={[dw - 4, bodyH - 4, 18]} p={[x, -topSlab / 2, d / 2 - 9]} m={front} />
-            <B s={[10, Math.min(140, doorH * 0.35), 14]} p={[x + (i % 2 === 0 ? dw / 2 - 30 : -dw / 2 + 30), (params?.wall ? -bodyH / 2 + 80 : bodyH / 2 - 100) - topSlab / 2, d / 2 + 5]} m={steel()} cast={false} />
+            <B
+              s={[10, Math.min(140, doorH * 0.35), 14]}
+              p={[
+                x + (i % 2 === 0 ? dw / 2 - 30 : -dw / 2 + 30),
+                (params?.wall ? -bodyH / 2 + 80 : bodyH / 2 - 100) - topSlab / 2,
+                d / 2 + 5,
+              ]}
+              m={steel()}
+              cast={false}
+            />
           </group>
         )
       })}
@@ -65,7 +77,10 @@ function Cabinet({ item, w, h, d, topSlab = 0 }: Dims & { item: PlacedItem; topS
 function Slab({ item, w, h, d, slot, y = 0 }: Dims & { item: PlacedItem; slot: string; y?: number }) {
   const m = useSlot(item, slot)
   const cut = item.cutouts?.length ? item.cutouts : undefined
-  const geo = useMemo(() => (cut ? slabWithCutouts({ x: w, y: h, z: d }, cut) : boxGeo(w, h, d)), [cut, w, h, d])
+  const geo = useMemo(
+    () => (cut ? slabWithCutouts({ x: w, y: h, z: d }, cut) : boxGeo(w, h, d)),
+    [cut, w, h, d],
+  )
   useEffect(() => () => geo.dispose(), [geo])
   return <mesh geometry={geo} material={m} position={[0, y, 0]} castShadow receiveShadow />
 }
@@ -134,7 +149,12 @@ function Template({ item }: { item: PlacedItem }) {
           <Cabinet item={item} w={w} h={h} d={d} topSlab={38} />
           <B s={[w, 38, d]} p={[0, h / 2 - 19, 0]} m={topMat} />
           <B s={[w * 0.68, 8, d * 0.62]} p={[0, h / 2 + 3, -d * 0.04]} m={steel()} cast={false} />
-          <B s={[w * 0.6, 4, d * 0.5]} p={[0, h / 2 + 7, -d * 0.04]} m={plainMaterial('#9aa0a6', { roughness: 0.25, metalness: 0.9 })} cast={false} />
+          <B
+            s={[w * 0.6, 4, d * 0.5]}
+            p={[0, h / 2 + 7, -d * 0.04]}
+            m={plainMaterial('#9aa0a6', { roughness: 0.25, metalness: 0.9 })}
+            cast={false}
+          />
           <Cyl r={22} h={110} p={[0, h / 2 + 60, -d * 0.36]} m={steel()} />
         </group>
       )
@@ -189,7 +209,12 @@ function Template({ item }: { item: PlacedItem }) {
         <group>
           <B s={[w, h, d]} m={plainMaterial('#6d7a85', { roughness: 0.4, metalness: 0.6 })} />
           <B s={[w * 0.8, 4, d * 0.9]} p={[0, h / 2 + 2, 0]} m={dark()} cast={false} />
-          <B s={[14, 14, 4]} p={[w / 2 - 30, 0, d / 2 + 2]} m={plainMaterial('#3ddc84', { emissive: '#3ddc84' })} cast={false} />
+          <B
+            s={[14, 14, 4]}
+            p={[w / 2 - 30, 0, d / 2 + 2]}
+            m={plainMaterial('#3ddc84', { emissive: '#3ddc84' })}
+            cast={false}
+          />
         </group>
       )
     case 'fusebox':
@@ -213,14 +238,22 @@ function Template({ item }: { item: PlacedItem }) {
           <B s={[w, 30, d]} p={[0, -h / 2 + 15, 0]} m={body} />
           <B s={[30, h - 60, d]} p={[-w / 2 + 15, 0, 0]} m={body} />
           <B s={[30, h - 60, d]} p={[w / 2 - 15, 0, 0]} m={body} />
-          <B s={[w - 60, h - 60, 6]} m={plainMaterial('#a8c4d6', { roughness: 0.05, metalness: 0.1, opacity: 0.35 })} cast={false} />
+          <B
+            s={[w - 60, h - 60, 6]}
+            m={plainMaterial('#a8c4d6', { roughness: 0.05, metalness: 0.1, opacity: 0.35 })}
+            cast={false}
+          />
         </group>
       )
     case 'vent':
       return (
         <group>
           <B s={[w, 12, d]} p={[0, -h / 2 + 6, 0]} m={plainMaterial('#f2f2f0')} />
-          <B s={[w * 0.78, h - 12, d * 0.78]} p={[0, 6, 0]} m={plainMaterial('#fafaf8', { roughness: 0.4 })} />
+          <B
+            s={[w * 0.78, h - 12, d * 0.78]}
+            p={[0, 6, 0]}
+            m={plainMaterial('#fafaf8', { roughness: 0.4 })}
+          />
         </group>
       )
     case 'bed':
@@ -232,7 +265,10 @@ function Template({ item }: { item: PlacedItem }) {
 
 function Extrusion({ item }: { item: PlacedItem }) {
   const m = useSlot(item, 'body')
-  const geo = useMemo(() => extrusionGeo(item.polygon as [number, number][], item.size.y), [item.polygon, item.size.y])
+  const geo = useMemo(
+    () => extrusionGeo(item.polygon as [number, number][], item.size.y),
+    [item.polygon, item.size.y],
+  )
   useEffect(() => () => geo.dispose(), [geo])
   return <mesh geometry={geo} material={m} castShadow receiveShadow />
 }

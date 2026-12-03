@@ -136,7 +136,11 @@ function placeOnWall(wall: Wall, input: PlaceInput, rawCentre: Vec3, yaw: number
   const snapped = snapBox(cur, ext, [wallAxis], ctx)
   cur = apply(snapped.centre)
   // y must not leave the van
-  cur.y = clamp(cur.y, ext.y / 2, Math.max(ext.y / 2, ceilingYMin(ctx.van, cur.x - ext.x / 2, cur.x + ext.x / 2) - ext.y / 2))
+  cur.y = clamp(
+    cur.y,
+    ext.y / 2,
+    Math.max(ext.y / 2, ceilingYMin(ctx.van, cur.x - ext.x / 2, cur.x + ext.x / 2) - ext.y / 2),
+  )
   return { position: cur, yaw, extents: ext, guides: snapped.guides, valid: true }
 }
 
@@ -192,8 +196,10 @@ function placeOnItem(parent: PlacedItem, input: PlaceInput): Placement {
   const ext = itemExtents({ size, yaw })
   const pb = itemAABB(parent)
   const top = pb.max.y
-  const fit = (v: number, lo: number, hi: number) => (hi - lo >= ext.x ? clamp(v, lo + ext.x / 2, hi - ext.x / 2) : (lo + hi) / 2)
-  const fitZ = (v: number, lo: number, hi: number) => (hi - lo >= ext.z ? clamp(v, lo + ext.z / 2, hi - ext.z / 2) : (lo + hi) / 2)
+  const fit = (v: number, lo: number, hi: number) =>
+    hi - lo >= ext.x ? clamp(v, lo + ext.x / 2, hi - ext.x / 2) : (lo + hi) / 2
+  const fitZ = (v: number, lo: number, hi: number) =>
+    hi - lo >= ext.z ? clamp(v, lo + ext.z / 2, hi - ext.z / 2) : (lo + hi) / 2
   const raw = v3(fit(hit.point.x, pb.min.x, pb.max.x), top + ext.y / 2, fitZ(hit.point.z, pb.min.z, pb.max.z))
   const { centre, guides } = snapBox(raw, ext, ['y'], ctx, [parent])
   centre.x = fit(centre.x, pb.min.x, pb.max.x)
@@ -205,25 +211,37 @@ function placeOnItem(parent: PlacedItem, input: PlaceInput): Placement {
 export function solvePlacement(input: PlaceInput): Placement {
   const { hit, ctx, mount } = input
   const surf = hit.surface
-  const item = surf.kind === 'item' ? ctx.items.find((i) => i.id === surf.itemId && !ctx.ignoreIds.has(i.id)) : undefined
+  const item =
+    surf.kind === 'item' ? ctx.items.find((i) => i.id === surf.itemId && !ctx.ignoreIds.has(i.id)) : undefined
 
-  const fallback = (reason: string): Placement => ({ ...placeOnFloor({ ...input, orientToWall: false }), valid: false, reason })
+  const fallback = (reason: string): Placement => ({
+    ...placeOnFloor({ ...input, orientToWall: false }),
+    valid: false,
+    reason,
+  })
 
   switch (mount) {
     case 'item': {
       if (!item || surf.kind !== 'item' || !surf.topFace)
         return fallback(`Needs a ${(input.parentTags ?? []).join(' or ')} to sit on`)
-      if (!parentAllows(item, input)) return fallback(`Only fits on a ${(input.parentTags ?? []).join(' or ')}`)
+      if (!parentAllows(item, input))
+        return fallback(`Only fits on a ${(input.parentTags ?? []).join(' or ')}`)
       return placeOnItem(item, input)
     }
     case 'floor':
       return placeOnFloor(input)
     case 'wall': {
-      const yGuess = surf.kind === 'floor' || surf.kind === 'item' ? (input.defaultMountY ?? 1000) : hit.point.y - input.size.y / 2
+      const yGuess =
+        surf.kind === 'floor' || surf.kind === 'item'
+          ? (input.defaultMountY ?? 1000)
+          : hit.point.y - input.size.y / 2
       const wall = wallFromSurface(hit, ctx, yGuess)
       const yaw = normaliseYaw(WALL_YAW[wall] + input.manualYaw)
       const ext0 = itemExtents({ size: input.size, yaw })
-      const baseY = surf.kind === 'floor' || surf.kind === 'item' ? (input.defaultMountY ?? 1000) : hit.point.y - ext0.y / 2
+      const baseY =
+        surf.kind === 'floor' || surf.kind === 'item'
+          ? (input.defaultMountY ?? 1000)
+          : hit.point.y - ext0.y / 2
       const raw = v3(hit.point.x, baseY + ext0.y / 2, hit.point.z)
       return placeOnWall(wall, input, raw, yaw)
     }
@@ -235,7 +253,12 @@ export function solvePlacement(input: PlaceInput): Placement {
         const arch = archBoxes(ctx.van).find((a) => a.side === surf.side)
         return placeOnFloor(input, arch ? arch.box.max.y : 0)
       }
-      if (surf.kind === 'wall_left' || surf.kind === 'wall_right' || surf.kind === 'bulkhead' || surf.kind === 'rear_doors')
+      if (
+        surf.kind === 'wall_left' ||
+        surf.kind === 'wall_right' ||
+        surf.kind === 'bulkhead' ||
+        surf.kind === 'rear_doors'
+      )
         return solvePlacement({ ...input, mount: 'wall' })
       if (surf.kind === 'roof') return placeOnCeiling(input)
       return placeOnFloor(input)
@@ -244,7 +267,11 @@ export function solvePlacement(input: PlaceInput): Placement {
 }
 
 /** Move a free-form item (push/pull box or extrusion) on its current height plane, with snapping. */
-export function solveFreeMove(item: PlacedItem, targetXZ: { x: number; z: number }, ctx: SnapContext): Placement {
+export function solveFreeMove(
+  item: PlacedItem,
+  targetXZ: { x: number; z: number },
+  ctx: SnapContext,
+): Placement {
   const ext = itemExtents(item)
   const raw = clampToShell(v3(targetXZ.x, item.position.y, targetXZ.z), ext, ctx, ['x', 'z'])
   const { centre, guides } = snapBox(raw, ext, ['y'], ctx)
@@ -252,12 +279,18 @@ export function solveFreeMove(item: PlacedItem, targetXZ: { x: number; z: number
 }
 
 /** Snap a bare point (ruler ends, rectangle corners, polygon vertices) to surfaces, edges and the grid. */
-export function snapPoint(p: Vec3, axes: readonly Axis[], ctx: SnapContext): { point: Vec3; guides: Guide[] } {
+export function snapPoint(
+  p: Vec3,
+  axes: readonly Axis[],
+  ctx: SnapContext,
+): { point: Vec3; guides: Guide[] } {
   const c = { ...p }
   const guides: Guide[] = []
   const box = aabbFromCentre(c, v3(0, 0, 0))
   for (const axis of axes) {
-    const res = ctx.settings.snapToObjects ? bestSnap(c[axis], 0, axisTargets(axis, box, ctx), ctx.settings.thresholdMm) : null
+    const res = ctx.settings.snapToObjects
+      ? bestSnap(c[axis], 0, axisTargets(axis, box, ctx), ctx.settings.thresholdMm)
+      : null
     if (res) {
       c[axis] += res.delta
       guides.push({ axis, value: res.target.pos, kind: res.target.kind, centre: { ...c }, size: v3(0, 0, 0) })

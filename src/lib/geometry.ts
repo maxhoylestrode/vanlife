@@ -93,7 +93,16 @@ export function polygonBounds(poly: Pt[]) {
     minZ = Math.min(minZ, z)
     maxZ = Math.max(maxZ, z)
   }
-  return { minX, maxX, minZ, maxZ, w: maxX - minX, d: maxZ - minZ, cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2 }
+  return {
+    minX,
+    maxX,
+    minZ,
+    maxZ,
+    w: maxX - minX,
+    d: maxZ - minZ,
+    cx: (minX + maxX) / 2,
+    cz: (minZ + maxZ) / 2,
+  }
 }
 
 export function polygonArea(poly: Pt[]): number {

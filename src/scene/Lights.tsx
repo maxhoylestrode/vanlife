@@ -15,9 +15,33 @@ interface Preset {
 }
 
 export const PRESETS: Record<LightingPreset, Preset> = {
-  day: { background: '#dfe6ec', exposure: 1.0, env: 1.15, envColour: '#ffffff', sun: { colour: '#fff4e0', intensity: 2.4, pos: [3, 7, -2] }, ambient: 0.35, leds: false },
-  evening: { background: '#2b2f3d', exposure: 0.9, env: 0.35, envColour: '#ffb98a', sun: { colour: '#ff9d57', intensity: 1.1, pos: [-5, 2.4, 3] }, ambient: 0.12, leds: false },
-  leds: { background: '#15171d', exposure: 1.1, env: 0.12, envColour: '#8aa0ff', sun: { colour: '#ffffff', intensity: 0, pos: [0, 5, 0] }, ambient: 0.1, leds: true },
+  day: {
+    background: '#dfe6ec',
+    exposure: 1.0,
+    env: 1.15,
+    envColour: '#ffffff',
+    sun: { colour: '#fff4e0', intensity: 2.4, pos: [3, 7, -2] },
+    ambient: 0.35,
+    leds: false,
+  },
+  evening: {
+    background: '#2b2f3d',
+    exposure: 0.9,
+    env: 0.35,
+    envColour: '#ffb98a',
+    sun: { colour: '#ff9d57', intensity: 1.1, pos: [-5, 2.4, 3] },
+    ambient: 0.12,
+    leds: false,
+  },
+  leds: {
+    background: '#15171d',
+    exposure: 1.1,
+    env: 0.12,
+    envColour: '#8aa0ff',
+    sun: { colour: '#ffffff', intensity: 0, pos: [0, 5, 0] },
+    ambient: 0.1,
+    leds: true,
+  },
 }
 
 export const backgroundFor = (p: LightingPreset) => PRESETS[p].background
@@ -35,10 +59,37 @@ export function Lights() {
       <color attach="background" args={[P.background]} />
       <ambientLight intensity={P.ambient} />
       <Environment resolution={128} environmentIntensity={P.env} background={false}>
-        <Lightformer form="rect" intensity={2.2} color={P.envColour} position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[14, 14, 1]} />
-        <Lightformer form="rect" intensity={1.2} color={P.envColour} position={[-6, 3, 2]} rotation-y={Math.PI / 2} scale={[10, 5, 1]} />
-        <Lightformer form="rect" intensity={1.2} color={P.envColour} position={[6, 3, 2]} rotation-y={-Math.PI / 2} scale={[10, 5, 1]} />
-        <Lightformer form="rect" intensity={0.8} color={P.envColour} position={[0, 3, -7]} scale={[10, 5, 1]} />
+        <Lightformer
+          form="rect"
+          intensity={2.2}
+          color={P.envColour}
+          position={[0, 6, 2]}
+          rotation-x={Math.PI / 2}
+          scale={[14, 14, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.2}
+          color={P.envColour}
+          position={[-6, 3, 2]}
+          rotation-y={Math.PI / 2}
+          scale={[10, 5, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.2}
+          color={P.envColour}
+          position={[6, 3, 2]}
+          rotation-y={-Math.PI / 2}
+          scale={[10, 5, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.8}
+          color={P.envColour}
+          position={[0, 3, -7]}
+          scale={[10, 5, 1]}
+        />
       </Environment>
       {P.sun.intensity > 0 && (
         <directionalLight
@@ -61,9 +112,18 @@ export function Lights() {
       )}
       {P.leds &&
         ledZs.map((z) => (
-          <pointLight key={z} color="#ffd29a" intensity={2.6} distance={3.4} decay={1.6} position={[0, 1.8, z]} />
+          <pointLight
+            key={z}
+            color="#ffd29a"
+            intensity={2.6}
+            distance={3.4}
+            decay={1.6}
+            position={[0, 1.8, z]}
+          />
         ))}
-      {lighting === 'evening' && <pointLight color="#ffc78a" intensity={1.6} distance={4} decay={1.6} position={[0, 1.75, L * 0.5]} />}
+      {lighting === 'evening' && (
+        <pointLight color="#ffc78a" intensity={1.6} distance={4} decay={1.6} position={[0, 1.75, L * 0.5]} />
+      )}
     </>
   )
 }
